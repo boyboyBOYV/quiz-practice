@@ -153,6 +153,8 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 70%,transparent),transparent)}
 .iconbtn{width:34px;height:34px;border-radius:50%;background:var(--fill);display:grid;place-items:center;color:var(--text);flex:0 0 auto;transition:transform .15s}
 .iconbtn:active{transform:scale(.9)}
+.flagbtn{width:34px;height:34px;background:var(--fill-2);color:var(--t2);transition:color .18s,background .18s,transform .15s}
+.flagbtn.on{color:var(--orange);background:rgba(255,149,0,.12)}
 .bar{height:5px;border-radius:99px;background:rgba(120,120,128,.24);overflow:hidden}
 .bar > i{display:block;height:100%;border-radius:99px;background:var(--blue);transition:width .4s var(--ease)}
 .chip{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:99px;background:var(--fill);
@@ -755,7 +757,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H19v15H6.5A2.5 2.5 0 004 20.5z"/><path d="M8 7.5h7M8 11h5"/></svg>',
     stack: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5L12 21l8-4.5"/></svg>',
     down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 18.5h14"/></svg>',
-    flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.8 3.6h10.4c.6 0 1 .5 1 1.1v15.1c0 .8-.9 1.3-1.6.8L12 16.9l-4.6 3.7c-.7.5-1.6 0-1.6-.8V4.7c0-.6.4-1.1 1-1.1z"/></svg>',
+    flag: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.8 3.6h10.4c.6 0 1 .5 1 1.1v15.1c0 .8-.9 1.3-1.6.8L12 16.9l-4.6 3.7c-.7.5-1.6 0-1.6-.8V4.7c0-.6.4-1.1 1-1.1z"/></svg>',
     gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a1.9 1.9 0 11-2.7 2.7l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a1.9 1.9 0 11-3.8 0v-.1a1.6 1.6 0 00-1-1.5 1.6 1.6 0 00-1.8.3l-.1.1a1.9 1.9 0 11-2.7-2.7l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H3a1.9 1.9 0 110-3.8h.1a1.6 1.6 0 001.5-1 1.6 1.6 0 00-.3-1.8l-.1-.1a1.9 1.9 0 112.7-2.7l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V3a1.9 1.9 0 113.8 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a1.9 1.9 0 112.7 2.7l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H21a1.9 1.9 0 110 3.8h-.1a1.6 1.6 0 00-1.5 1z"/></svg>',
     play: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.2-6.8c.6-.4.6-1.3 0-1.7L9.6 4.3C8.9 3.9 8 4.4 8 5.2z"/></svg>',
     close: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
@@ -1424,7 +1426,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
           (s.mode === 'exam' ? '<span class="tag blue">考试</span>' : '') +
         '</div>' +
         '<div style="display:flex;gap:8px;align-items:center">' +
-          '<button class="iconbtn" data-act="toggle-flag" data-qid="' + qid + '" style="' + (s.flags[qid] ? 'color:var(--orange)' : '') + '" aria-label="标记">' + I.flag + '</button>' +
+          '<button class="iconbtn flagbtn' + (s.flags[qid] ? ' on' : '') + '" data-act="toggle-flag" data-qid="' + qid + '" aria-label="标记">' + I.flag + '</button>' +
           (wide() ? '' : '<button class="chip soft" data-act="open-card" style="height:34px;gap:6px;padding:0 12px">' +
             '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.4" y="3.4" width="7.2" height="7.2" rx="1.8"/><rect x="13.4" y="3.4" width="7.2" height="7.2" rx="1.8"/><rect x="3.4" y="13.4" width="7.2" height="7.2" rx="1.8"/><rect x="13.4" y="13.4" width="7.2" height="7.2" rx="1.8"/></svg>' +
             '答题卡</button>') +

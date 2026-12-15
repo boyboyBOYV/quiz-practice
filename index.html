@@ -149,6 +149,8 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
 .quizbar{position:sticky;top:0;z-index:30;padding:8px 0 10px;margin:0 -16px;padding-left:16px;padding-right:16px;
   background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 .quizbar .l1{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.quizbar::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:12px;pointer-events:none;
+  background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 70%,transparent),transparent)}
 .iconbtn{width:34px;height:34px;border-radius:50%;background:var(--fill);display:grid;place-items:center;color:var(--text);flex:0 0 auto;transition:transform .15s}
 .iconbtn:active{transform:scale(.9)}
 .bar{height:5px;border-radius:99px;background:rgba(120,120,128,.24);overflow:hidden}
@@ -178,26 +180,34 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   background:linear-gradient(to top,var(--bg) 62%,color-mix(in srgb,var(--bg) 0%,transparent));
   display:flex;gap:10px;max-width:760px;margin:0 auto}
 .quizfoot .btn{flex:1}
+.rail{display:none}
 
 /* 答题卡 */
 .sheet-mask{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.34);backdrop-filter:blur(2px);opacity:0;transition:opacity .26s var(--ease)}
 .sheet-mask.in{opacity:1}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:760px;margin:0 auto;background:var(--bg-2);
-  border-radius:24px 24px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:var(--shadow-lg);
+  border-radius:26px 26px 0 0;padding:10px 18px calc(26px + env(safe-area-inset-bottom));box-shadow:var(--shadow-lg);
   transform:translateY(102%);transition:transform .38s var(--ease);max-height:82vh;overflow:auto}
 .sheet.in{transform:none}
 .sheet .grab{width:36px;height:5px;border-radius:99px;background:var(--fill);margin:2px auto 14px}
 .sheet h3{font-size:18px;font-weight:650;margin-bottom:4px}
 .sheet .sh-sub{font-size:13px;color:var(--t2);margin-bottom:14px}
+.sheet .sh-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:3px}
+.sheet .sh-head h3{margin:0}
+.sheet .sh-head .iconbtn{width:31px;height:31px;background:var(--fill-2);color:var(--t2)}
+.sheet .grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:16px 0 2px}
+.sheet .grid button{height:46px;border-radius:15px;font-size:15px}
+@media (max-width:362px){.sheet .grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:9px;margin:14px 0 6px}
 .grid button{height:42px;border-radius:12px;background:var(--fill);font-size:14px;font-weight:600;color:var(--t2);transition:.18s var(--ease)}
 .grid button:active{transform:scale(.92)}
 .grid button[data-s="done"]{background:var(--blue);color:#fff}
 .grid button[data-s="ok"]{background:var(--green);color:#fff}
 .grid button[data-s="no"]{background:var(--red);color:#fff}
-.grid button[data-s="cur"]{box-shadow:0 0 0 2px var(--blue) inset;color:var(--blue);font-weight:700}
-.grid button[data-s="cur"][data-c="ok"]{box-shadow:0 0 0 2px var(--green) inset;color:var(--green)}
-.grid button[data-s="cur"][data-c="no"]{box-shadow:0 0 0 2px var(--red) inset;color:var(--red)}
+.grid button[data-s="cur"]{box-shadow:0 0 0 2px var(--blue) inset;color:var(--blue);font-weight:700;background:var(--fill)}
+.grid button[data-s="cur"][data-a="1"]{background:var(--blue);color:#fff;box-shadow:0 0 0 2px var(--blue)}
+.grid button[data-s="cur"][data-c="ok"]{background:var(--green);color:#fff;box-shadow:0 0 0 2px var(--green)}
+.grid button[data-s="cur"][data-c="no"]{background:var(--red);color:#fff;box-shadow:0 0 0 2px var(--red)}
 .grid button[data-s="cur"][data-f="1"]{box-shadow:0 0 0 2px var(--blue) inset}
 .grid button[data-f="1"]::after{content:"";position:absolute;width:5px;height:5px;border-radius:99px;background:var(--orange);margin:-16px 0 0 14px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--t2);margin-top:12px}
@@ -1415,7 +1425,9 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
         '</div>' +
         '<div style="display:flex;gap:8px;align-items:center">' +
           '<button class="iconbtn" data-act="toggle-flag" data-qid="' + qid + '" style="' + (s.flags[qid] ? 'color:var(--orange)' : '') + '" aria-label="标记">' + I.flag + '</button>' +
-          '<button class="chip soft" data-act="open-card" style="height:34px">答题卡</button>' +
+          (wide() ? '' : '<button class="chip soft" data-act="open-card" style="height:34px;gap:6px;padding:0 12px">' +
+            '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.4" y="3.4" width="7.2" height="7.2" rx="1.8"/><rect x="13.4" y="3.4" width="7.2" height="7.2" rx="1.8"/><rect x="3.4" y="13.4" width="7.2" height="7.2" rx="1.8"/><rect x="13.4" y="13.4" width="7.2" height="7.2" rx="1.8"/></svg>' +
+            '答题卡</button>') +
         '</div>' +
       '</div>' +
     '</div>';
@@ -1472,8 +1484,8 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
         c2 = ok2 ? 'ok' : 'no';
       }
       if (i === s.idx) st2 = 'cur';
-      return '<button data-act="jump" data-i="' + i + '" data-s="' + st2 + '" data-c="' + c2 + '" data-f="' +
-        (s.flags[qid2] ? 1 : 0) + '" style="position:relative">' + (i + 1) + '</button>';
+      return '<button data-act="jump" data-i="' + i + '" data-s="' + st2 + '" data-c="' + c2 + '" data-a="' + (a2 ? 1 : 0) +
+        '" data-f="' + (s.flags[qid2] ? 1 : 0) + '" style="position:relative">' + (i + 1) + '</button>';
     }).join('');
 
     var railActs = '';
@@ -1493,7 +1505,8 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       railActs = '<button class="btn" data-act="prev">上一题</button><button class="btn" data-act="next">跳过</button>';
     }
 
-    h += '</div><aside class="rail">' +
+    if (wide()) {
+      h += '</div><aside class="rail">' +
         '<div class="panel">' +
           '<div class="ph"><span>用时</span><span>' + (s.mode === 'exam' ? '考试' : '练习') + '</span></div>' +
           '<div class="timerbig" id="timerBig">' + (s.limitMs ? fmtClock(s.limitMs - s.elapsedMs) : fmtClock(s.elapsedMs)) + '</div>' +
@@ -1509,6 +1522,9 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
           '<div class="kbd">方向键翻题　·　数字键选选项</div>' +
         '</div>' +
       '</aside></div>';
+    } else {
+      h += '</div></div>';
+    }
 
     // 底部操作
     var foot = '<div class="quizfoot">';
@@ -1528,11 +1544,14 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     foot += '</div>';
     if (s.mode === 'exam') {
       foot = '<div class="quizfoot">' +
-        '<button class="btn" style="flex:0 0 96px" data-act="prev">上一题</button>' +
-        '<button class="btn" data-act="open-card" style="flex:0 0 110px">答题卡</button>' +
+        '<button class="btn" style="flex:0 0 92px" data-act="prev">上一题</button>' +
+        '<button class="btn" data-act="open-card" style="flex:0 0 auto;gap:6px;padding:0 14px">' +
+          '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.4" y="3.4" width="7.2" height="7.2" rx="1.8"/><rect x="13.4" y="3.4" width="7.2" height="7.2" rx="1.8"/><rect x="3.4" y="13.4" width="7.2" height="7.2" rx="1.8"/><rect x="13.4" y="13.4" width="7.2" height="7.2" rx="1.8"/></svg>' +
+          '答题卡</button>' +
         '<button class="btn primary" data-act="' + (s.idx === s.ids.length - 1 ? 'submit-exam' : 'next') + '">' +
         (s.idx === s.ids.length - 1 ? '交卷' : '下一题') + '</button></div>';
     }
+    if (wide()) foot = '';
 
     return h + foot;
   }
@@ -2619,13 +2638,15 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
           c = okc ? 'ok' : 'no';
         }
         if (i === s.idx) st = 'cur';
-        return '<button data-i="' + i + '" data-s="' + st + '" data-c="' + c + '" data-f="' + (s.flags[qid] ? 1 : 0) + '" style="position:relative">' + (i + 1) + '</button>';
+        return '<button data-i="' + i + '" data-s="' + st + '" data-c="' + c + '" data-a="' + (answered ? 1 : 0) +
+          '" data-f="' + (s.flags[qid] ? 1 : 0) + '" style="position:relative">' + (i + 1) + '</button>';
       }).join('');
 
       sheet.innerHTML =
         '<div class="grab"></div>' +
-        '<h3>答题卡</h3>' +
-        '<div class="sh-sub">已答 ' + Object.keys(s.answers).length + ' / ' + s.ids.length + '</div>' +
+        '<div class="sh-head"><h3>答题卡</h3><button class="iconbtn" data-close="1" aria-label="关闭">' + I.close + '</button></div>' +
+        '<div class="sh-sub">已答 ' + Object.keys(s.answers).length + ' / ' + s.ids.length + ' 题' +
+          (s.flags && Object.keys(s.flags).length ? '　标记 ' + Object.keys(s.flags).length : '') + '</div>' +
         '<div class="grid">' + cells + '</div>' +
         '<div class="legend"><span class="b"><i></i>已答</span><span class="g"><i></i>答对</span><span class="r"><i></i>答错</span><span><i style="background:var(--orange)"></i>已标记</span></div>' +
         (s.mode === 'exam' ? '<div style="margin-top:18px"><button class="btn primary wide" data-submit="1">交卷</button></div>' : '');
@@ -2637,6 +2658,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       e.stopPropagation();
       var b = e.target.closest('button');
       if (!b) return;
+      if (b.dataset.close) { close(); return; }
       if (b.dataset.submit) { close(); handlers['submit-exam'](); return; }
       if (b.dataset.i == null) return;
       s.idx = Number(b.dataset.i);
@@ -2813,39 +2835,6 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   });
   window.addEventListener('focus', function () { autoSync(800); });
   window.addEventListener('online', function () { autoSync(200); });
-
-  // PWA manifest（Windows 可安装为应用）
-  try {
-    var canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 192;
-    var ctx = canvas.getContext('2d');
-    var g = ctx.createLinearGradient(0, 0, 192, 192);
-    g.addColorStop(0, '#0A84FF'); g.addColorStop(1, '#5E5CE6');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    if (ctx.roundRect) { ctx.roundRect(0, 0, 192, 192, 44); } else { ctx.rect(0, 0, 192, 192); }
-    ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 104px -apple-system, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('答', 96, 100);
-    var icon = canvas.toDataURL('image/png');
-    var manifest = {
-      name: '答题 · 题库练习',
-      short_name: '答题',
-      start_url: location.pathname,
-      display: 'standalone',
-      background_color: '#F2F2F7',
-      theme_color: '#007AFF',
-      icons: [{ src: icon, sizes: '192x192', type: 'image/png' }]
-    };
-    var blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-    var link = document.createElement('link');
-    link.rel = 'manifest';
-    link.href = URL.createObjectURL(blob);
-    document.head.appendChild(link);
-  } catch (e) {}
 
   // 首次进入给一份示例题
   if (!DB.banks.length && !localStorage.getItem(LS)) {

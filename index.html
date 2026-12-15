@@ -144,6 +144,14 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
 .opt[data-state="wrong"] .key{background:var(--red);color:#fff}
 .opt[data-state="wrong"] .mark{opacity:1;transform:none}
 .opt[data-state="dim"]{opacity:.55}
+/* 长按排除：选项整体变淡，选项圈被一条斜线划掉 */
+.opt{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.opt[data-elim="1"]{background:var(--fill-2);box-shadow:0 0 0 .5px var(--sep)}
+.opt[data-elim="1"] .txt{color:var(--t3)}
+.opt[data-elim="1"] .key{position:relative;color:var(--t3);background:var(--fill)}
+.opt[data-elim="1"] .key::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:1.5px;border-radius:2px;background:var(--t3);transform:translate(-50%,-50%) rotate(-45deg)}
+.opt.hold{transform:scale(.985)}
+.opthint{margin-top:10px;font-size:12.5px;color:var(--t2);text-align:center}
 
 /* 计时器 & 进度 */
 .quizbar{position:sticky;top:0;z-index:30;padding:8px 0 10px;margin:0 -16px;padding-left:16px;padding-right:16px;
@@ -181,7 +189,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
 .quizfoot{position:fixed;left:0;right:0;bottom:0;z-index:35;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
   background:linear-gradient(to top,var(--bg) 62%,color-mix(in srgb,var(--bg) 0%,transparent));
   display:flex;gap:10px;max-width:760px;margin:0 auto}
-.quizfoot .btn{flex:1}
+.quizfoot .btn{flex:1;white-space:nowrap}
 .rail{display:none}
 
 /* 答题卡 */
@@ -894,6 +902,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       idx: 0,
       answers: {},
       judged: {},       // qid -> true（练习模式已判定）
+      elim: {},         // qid -> [key]（长按排除的选项）
       flags: {},
       startedAt: Date.now(),
       t0: Date.now(),
@@ -975,6 +984,38 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       return String(a == null ? '' : a).split('|')[0];
     }
     return normKeys(q.answer).join('');
+  }
+
+  /* ---------- 排除（长按选项划掉，仅辅助思考，不参与判分） ---------- */
+  function elimList(s, qid) {
+    if (!s.elim) s.elim = {};
+    return s.elim[qid] || [];
+  }
+  function toggleElim(s, qid, key) {
+    if (!s.elim) s.elim = {};
+    var cur = (s.elim[qid] || []).slice();
+    var i = cur.indexOf(key);
+    var on = i < 0;
+    if (on) cur.push(key); else cur.splice(i, 1);
+    if (cur.length) s.elim[qid] = cur; else delete s.elim[qid];
+    return on;
+  }
+  /* 排除某个选项时，如果它已经被选中，就一并取消选中 */
+  function dropAnswer(s, qid, key) {
+    var a = s.answers[qid];
+    if (a == null) return;
+    if (Array.isArray(a)) {
+      var rest = a.filter(function (k) { return k !== key; });
+      if (rest.length) s.answers[qid] = rest; else delete s.answers[qid];
+    } else if (a === key) {
+      delete s.answers[qid];
+    }
+  }
+  function hasAnswer(s, qid) {
+    var a = s.answers[qid];
+    if (a == null) return false;
+    if (Array.isArray(a)) return a.length > 0;
+    return a !== '';
   }
 
   /* =========================================================
@@ -1439,6 +1480,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     if (q.type === 'fill') {
       h += '<input class="fillbox" id="fillInput" placeholder="输入答案" value="' + esc(answered || '') + '" ' + (judged ? 'disabled' : '') + '>';
     } else {
+      var elim = judged ? [] : elimList(s, qid);
       h += '<div class="opts" data-multi="' + (q.type === 'multiple' ? 1 : 0) + '">' + (q.options || []).map(function (o) {
         var st = '';
         if (judged) {
@@ -1451,12 +1493,14 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
           var p2 = Array.isArray(answered) ? answered.indexOf(o.key) >= 0 : answered === o.key;
           if (p2) st = 'picked';
         }
-        return '<button class="opt" data-act="opt" data-key="' + o.key + '" data-state="' + st + '">' +
+        var ex = elim.indexOf(o.key) >= 0;
+        return '<button class="opt" data-act="opt" data-key="' + o.key + '" data-state="' + st + '" data-elim="' + (ex ? 1 : 0) + '">' +
           '<span class="key">' + o.key + '</span>' +
           '<span class="txt">' + esc(o.text) + '</span>' +
           '<span class="mark">' + (st === 'wrong' ? I.x : I.check) + '</span>' +
         '</button>';
       }).join('') + '</div>';
+      if (!judged) h += '<div class="opthint">长按选项可划掉排除，再长按恢复</div>';
     }
 
     if (judged) {
@@ -1500,11 +1544,13 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
         (s.idx === s.ids.length - 1 ? '交卷' : '下一题') + '</button>';
     } else if (q.type === 'multiple') {
       railActs = '<button class="btn" data-act="prev">上一题</button>' +
-        '<button class="btn primary" data-act="confirm" ' + (answered && answered.length ? '' : 'disabled') + '>确认作答</button>';
+        '<button class="btn primary" data-act="confirm" ' + (hasAnswer(s, qid) ? '' : 'disabled') + '>确认作答</button>';
     } else if (q.type === 'fill') {
       railActs = '<button class="btn" data-act="prev">上一题</button><button class="btn primary" data-act="confirm">确认作答</button>';
     } else {
-      railActs = '<button class="btn" data-act="prev">上一题</button><button class="btn" data-act="next">跳过</button>';
+      railActs = '<button class="btn" data-act="prev">上一题</button>' +
+        '<button class="btn" data-act="next">跳过</button>' +
+        '<button class="btn primary" data-act="confirm" ' + (hasAnswer(s, qid) ? '' : 'disabled') + '>确认作答</button>';
     }
 
     if (wide()) {
@@ -1521,7 +1567,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
           '<div class="legend"><span class="b"><i></i>已答</span><span class="g"><i></i>答对</span><span class="r"><i></i>答错</span><span><i style="background:var(--orange)"></i>标记</span></div>' +
         '</div>' +
         '<div class="panel acts">' + railActs +
-          '<div class="kbd">方向键翻题　·　数字键选选项</div>' +
+          '<div class="kbd">方向键翻题　·　数字键选选项　·　回车确认作答</div>' +
         '</div>' +
       '</aside></div>';
     } else {
@@ -1535,13 +1581,14 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
         '<button class="btn primary" data-act="next">' + (s.idx === s.ids.length - 1 ? '查看结果' : '下一题') + '</button>';
     } else if (q.type === 'multiple') {
       foot += '<button class="btn" style="flex:0 0 96px" data-act="prev">上一题</button>' +
-        '<button class="btn primary" data-act="confirm" ' + (answered && answered.length ? '' : 'disabled') + '>确认作答</button>';
+        '<button class="btn primary" data-act="confirm" ' + (hasAnswer(s, qid) ? '' : 'disabled') + '>确认作答</button>';
     } else if (q.type === 'fill') {
       foot += '<button class="btn" style="flex:0 0 96px" data-act="prev">上一题</button>' +
         '<button class="btn primary" data-act="confirm">确认作答</button>';
     } else {
-      foot += '<button class="btn" style="flex:0 0 96px" data-act="prev">上一题</button>' +
-        '<button class="btn" data-act="next">' + (s.mode === 'exam' ? '跳过' : '跳过') + '</button>';
+      foot += '<button class="btn" style="flex:0 0 auto;padding:0 16px" data-act="prev">上一题</button>' +
+        '<button class="btn" style="flex:0 0 auto;padding:0 16px" data-act="next">跳过</button>' +
+        '<button class="btn primary" data-act="confirm" ' + (hasAnswer(s, qid) ? '' : 'disabled') + '>确认作答</button>';
     }
     foot += '</div>';
     if (s.mode === 'exam') {
@@ -2446,32 +2493,29 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     var q = findQ(bank, qid);
     if (!q) return;
     var key = el.dataset.key;
+    if (elimList(s, qid).indexOf(key) >= 0) { toast('这个选项已排除，长按可恢复'); return; }
     haptic(6);
 
     if (q.type === 'multiple') {
       var cur = Array.isArray(s.answers[qid]) ? s.answers[qid].slice() : [];
       var i = cur.indexOf(key);
       if (i >= 0) cur.splice(i, 1); else cur.push(key);
-      s.answers[qid] = cur.sort();
+      if (cur.length) s.answers[qid] = cur.sort(); else delete s.answers[qid];
       save();
       render();
       return;
     }
+    /* 单选 / 判断：只记录选择，必须点「确认作答」才判分 */
     s.answers[qid] = key;
-    if (s.mode === 'exam') { save(); render(); return; }
-    s.judged[qid] = true;
     save();
-    autoScrollExplain = true;
     render();
-    if (DB.settings.autoNext && isCorrect(q, key)) {
-      setTimeout(function () { nextQuestion(); }, 620);
-    }
   };
 
   handlers['confirm'] = function () {
     var s = DB.session;
-    if (!s) return;
+    if (!s || s.finished) return;
     var qid = s.ids[s.idx];
+    if (s.judged[qid]) return;
     var bank = getBank(s.bankId);
     var q = findQ(bank, qid);
     if (!q) return;
@@ -2479,12 +2523,18 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       var inp = $('#fillInput');
       s.answers[qid] = inp ? inp.value.trim() : '';
       if (!s.answers[qid]) { toast('先输入答案'); return; }
+    } else if (!hasAnswer(s, qid)) {
+      toast('先选一个答案');
+      return;
     }
     if (s.mode === 'exam') { save(); nextQuestion(); return; }
     s.judged[qid] = true;
     save();
     autoScrollExplain = true;
     render();
+    if (DB.settings.autoNext && isCorrect(q, s.answers[qid])) {
+      setTimeout(function () { nextQuestion(); }, 620);
+    }
   };
 
   function nextQuestion() {
@@ -2775,8 +2825,68 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     if (b) openBankActions(b);
   });
 
+  /* ---------- 长按选项：排除 / 恢复（450ms，桌面端右键等效） ---------- */
+  var opTimer = null, opStart = null, opEl = null, opFiredAt = 0;
+
+  function opStop() {
+    if (opTimer) { clearTimeout(opTimer); opTimer = null; }
+    if (opEl) { opEl.classList.remove('hold'); opEl = null; }
+  }
+
+  function toggleElimFromEl(el) {
+    var s = DB.session;
+    if (!s || s.finished) return;
+    var qid = s.ids[s.idx];
+    if (s.judged[qid]) { toast('已经判分，不能再排除'); return; }
+    var key = el.dataset.key;
+    if (!key) return;
+    var on = toggleElim(s, qid, key);
+    if (on) dropAnswer(s, qid, key);
+    haptic(14);
+    save();
+    render();
+    toast(on ? '已排除 ' + key + '，再长按可恢复' : '已恢复 ' + key);
+  }
+
+  /* 新的一次按下手势开始，解除“吞掉抬手 click”的屏蔽 */
+  document.addEventListener('pointerdown', function () { opFiredAt = 0; }, true);
+
+  document.addEventListener('pointerdown', function (e) {
+    if (e.button != null && e.button !== 0) return;
+    var el = e.target.closest ? e.target.closest('.opt') : null;
+    if (!el) return;
+    opStart = { x: e.clientX, y: e.clientY };
+    opEl = el;
+    el.classList.add('hold');
+    clearTimeout(opTimer);
+    opTimer = setTimeout(function () {
+      opTimer = null;
+      opFiredAt = Date.now();
+      if (opEl) { opEl.classList.remove('hold'); opEl = null; }
+      toggleElimFromEl(el);
+    }, 450);
+  }, true);
+
+  document.addEventListener('pointermove', function (e) {
+    if (!opTimer || !opStart) return;
+    if (Math.abs(e.clientX - opStart.x) > 10 || Math.abs(e.clientY - opStart.y) > 10) opStop();
+  }, true);
+
+  document.addEventListener('pointerup', opStop, true);
+  document.addEventListener('pointercancel', opStop, true);
+
+  document.addEventListener('contextmenu', function (e) {
+    var el = e.target.closest ? e.target.closest('.opt') : null;
+    if (!el) return;
+    e.preventDefault();
+    opStop();
+    toggleElimFromEl(el);
+  });
+
   /* ---------- 事件委托 ---------- */
   document.addEventListener('click', function (e) {
+    /* 长按刚触发过：抬手补的那一次 click 不能当成选中 */
+    if (Date.now() - opFiredAt < 800) { opFiredAt = 0; e.preventDefault(); e.stopPropagation(); return; }
     var el = e.target.closest('[data-act]');
     if (!el) return;
     if (lpFired && el.dataset.act === 'open-bank') { lpFired = false; e.preventDefault(); e.stopPropagation(); return; }
@@ -2807,7 +2917,15 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   document.addEventListener('keydown', function (e) {
     if (route.name !== 'practice') return;
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-    if (e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); nextQuestion(); }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      var s = DB.session;
+      /* 还没判分时，回车等于「确认作答」；判分后才是下一题 */
+      if (s && !s.finished && !s.judged[s.ids[s.idx]]) handlers['confirm']();
+      else nextQuestion();
+      return;
+    }
+    if (e.key === 'ArrowRight') { e.preventDefault(); nextQuestion(); return; }
     if (e.key === 'ArrowLeft') { e.preventDefault(); handlers['prev'](); }
     if (/^[1-9]$/.test(e.key)) {
       var opts = document.querySelectorAll('.opt');

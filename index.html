@@ -2181,6 +2181,21 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     });
     return libCache[src];
   }
+  /* fflate（解压 .zip / .docx）：主源失败时自动切换备用源 */
+  var fflateLoading = null;
+  function loadFflate() {
+    if (typeof fflate !== 'undefined') return Promise.resolve();
+    if (fflateLoading) return fflateLoading;
+    var urls = [CDN.fflate, 'https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js', 'https://unpkg.com/fflate@0.8.2/umd/index.js'];
+    var i = 0;
+    function next() {
+      if (typeof fflate !== 'undefined') return Promise.resolve();
+      if (i >= urls.length) { fflateLoading = null; return Promise.reject(new Error('lib load fail')); }
+      return loadScript(urls[i++]).then(function () { return next(); }, function () { return next(); });
+    }
+    fflateLoading = next();
+    return fflateLoading;
+  }
   function decodeEnt(s) {
     return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
       .replace(/&apos;/g, "'").replace(/&#(\d+);/g, function (_, d) { return String.fromCharCode(Number(d)); })
@@ -2189,7 +2204,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
 
   /* Word（.docx）→ 纯文本：解压后读 word/document.xml */
   function docxToText(buf) {
-    return loadScript(CDN.fflate).then(function () {
+    return loadFflate().then(function () {
       if (typeof fflate === 'undefined') throw new Error('lib missing');
       var files = fflate.unzipSync(new Uint8Array(buf), {
         filter: function (f) { return f.name === 'word/document.xml'; }
@@ -2462,7 +2477,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     if (f.size > 40 * 1048576) { toast('文件太大（上限 40MB）'); return; }
     busy(true, '正在解压…');
     readBuffer(f).then(function (buf) {
-      return loadScript(CDN.fflate).then(function () {
+      return loadFflate().then(function () {
         if (typeof fflate === 'undefined') throw new Error('lib');
         var files = fflate.unzipSync(new Uint8Array(buf));
         var clean = Object.keys(files).filter(function (p) {
@@ -2472,20 +2487,20 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
           return true;
         });
         var entries = [];
-        var topFile = false;
-        var firstSeg = '';
+        var roots = {};
         clean.forEach(function (name) {
           if (name.charAt(name.length - 1) === '/') return;
-          if (name.indexOf('/') < 0) { topFile = true; return; }
-          if (!firstSeg) firstSeg = name.split('/')[0];
+          var seg = name.indexOf('/') >= 0 ? name.split('/')[0] : '';
+          if (seg) roots[seg] = 1;
           var base = name.split('/').pop();
           if (!/\.(json|txt|md)$/i.test(base)) return;
           var u8 = files[name];
           if (!u8 || u8.length > 12 * 1048576) return;
           entries.push({ path: name, text: fflate.strFromU8(u8) });
         });
-        var sameTop = !topFile && !!firstSeg && clean.every(function (p) { return p.split('/')[0] === firstSeg; });
-        var root = sameTop ? firstSeg : String(f.name || '').replace(/\.zip$/i, '');
+        /* 压缩包内若是同一个顶层文件夹（如 烟草公基题库/*.json），文件夹名就用它；否则用 zip 文件名 */
+        var rootKeys = Object.keys(roots);
+        var root = rootKeys.length === 1 ? rootKeys[0] : String(f.name || '').replace(/\.zip$/i, '');
         return { root: root, entries: entries };
       });
     }).then(function (res) {

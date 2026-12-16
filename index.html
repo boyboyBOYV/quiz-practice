@@ -513,8 +513,10 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   function defaultDB() {
     return {
       banks: [],
+      folders: [],        // {id, name, createdAt, updatedAt}
       wrong: {},          // "bankId|qid" -> {n, t}
       deleted: {},        // bankId -> 删除时间戳（同步用的墓碑）
+      deletedFolders: {}, // folderId -> 删除时间戳
       history: [],        // {bankId, at, total, correct, ms, mode}
       settings: {
         theme: 'auto', size: 'md', haptic: true, autoNext: false,
@@ -530,8 +532,10 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       if (raw) {
         var o = JSON.parse(raw) || {};
         d.banks = Array.isArray(o.banks) ? o.banks : [];
+        d.folders = Array.isArray(o.folders) ? o.folders : [];
         d.wrong = o.wrong || {};
         d.deleted = o.deleted || {};
+        d.deletedFolders = o.deletedFolders || {};
         d.history = Array.isArray(o.history) ? o.history : [];
         d.settings = Object.assign(d.settings, o.settings || {});
         d.session = o.session || null;
@@ -599,8 +603,10 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       at: Date.now(),
       device: deviceName(),
       banks: DB.banks,
+      folders: DB.folders,
       wrong: DB.wrong,
       deleted: DB.deleted,
+      deletedFolders: DB.deletedFolders,
       history: DB.history
     };
     return fetch(CLOUD.url + '/rest/v1/' + CLOUD.table + '?on_conflict=id', {
@@ -661,6 +667,39 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     });
     if (kept.length !== out.length) changed = true;
     DB.banks = kept;
+
+    /* 文件夹：和题库一样按 updatedAt 取新，删除用墓碑 */
+    var rdelF = (remote.deletedFolders && typeof remote.deletedFolders === 'object') ? remote.deletedFolders : {};
+    Object.keys(rdelF).forEach(function (k) {
+      if (!DB.deletedFolders[k] || rdelF[k] > DB.deletedFolders[k]) { DB.deletedFolders[k] = rdelF[k]; changed = true; }
+    });
+    var remoteFolders = Array.isArray(remote.folders) ? remote.folders : [];
+    var fById = {};
+    remoteFolders.forEach(function (f) { if (f && f.id) fById[f.id] = f; });
+    var fout = [];
+    var fseen = {};
+    DB.folders.forEach(function (f) {
+      fseen[f.id] = true;
+      var rf = fById[f.id];
+      if (rf && (Number(rf.updatedAt) || 0) > (Number(f.updatedAt) || 0)) { fout.push(rf); changed = true; }
+      else fout.push(f);
+    });
+    remoteFolders.forEach(function (f) {
+      if (f && f.id && !fseen[f.id]) { fout.push(f); changed = true; }
+    });
+    var fkept = fout.filter(function (f) {
+      var t = DB.deletedFolders[f.id];
+      return !(t && t >= (Number(f.updatedAt) || 0));
+    });
+    if (fkept.length !== fout.length) changed = true;
+    DB.folders = fkept;
+
+    /* 指向已不存在文件夹的题库，归回未分组 */
+    var fmap = {};
+    DB.folders.forEach(function (f) { fmap[f.id] = 1; });
+    DB.banks.forEach(function (b) {
+      if (b.folderId && !fmap[b.folderId]) { delete b.folderId; changed = true; }
+    });
 
     var rw = (remote.wrong && typeof remote.wrong === 'object') ? remote.wrong : {};
     Object.keys(rw).forEach(function (k) {
@@ -777,7 +816,9 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     sparkle: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l1.9 5.1 5.1 1.9-5.1 1.9L12 16.6l-1.9-5.1L5 9.6l5.1-1.9L12 2.6z"/><path d="M18.6 15.2l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9.9-2.3z" opacity=".55"/></svg>',
     trash: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.5 7V5.2c0-.7.5-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2V7"/><path d="M6.5 7l.8 12a2 2 0 002 1.9h5.4a2 2 0 002-1.9L17.5 7"/></svg>',
     edit: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 00-3-3L5 17v3z"/><path d="M14.5 6.5l3 3"/></svg>',
-    share: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5"/><path d="M8 7l4-3.5L16 7"/><path d="M4.5 13.5v5A2 2 0 006.5 20.5h11a2 2 0 002-2v-5"/></svg>'
+    share: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5"/><path d="M8 7l4-3.5L16 7"/><path d="M4.5 13.5v5A2 2 0 006.5 20.5h11a2 2 0 002-2v-5"/></svg>',
+    folder: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.3 7.4a2.1 2.1 0 012.1-2.1h3.9l2 2.2h7.3a2.1 2.1 0 012.1 2.1v7.5a2.1 2.1 0 01-2.1 2.1H5.4a2.1 2.1 0 01-2.1-2.1z"/></svg>',
+    move: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.3 7.4a2.1 2.1 0 012.1-2.1h3.9l2 2.2h7.3a2.1 2.1 0 012.1 2.1v7.5a2.1 2.1 0 01-2.1 2.1H5.4a2.1 2.1 0 01-2.1-2.1z"/><path d="M12 10.8v5.4M9.6 13.8l2.4 2.4 2.4-2.4"/></svg>'
   };
 
   /* ---------- Toast ---------- */
@@ -852,6 +893,19 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   function getBank(id) {
     for (var i = 0; i < DB.banks.length; i++) if (DB.banks[i].id === id) return DB.banks[i];
     return null;
+  }
+  function getFolder(id) {
+    for (var i = 0; i < DB.folders.length; i++) if (DB.folders[i].id === id) return DB.folders[i];
+    return null;
+  }
+  function banksInFolder(fid) {
+    return DB.banks.filter(function (b) { return b.folderId === fid; });
+  }
+  function folderStats(fid) {
+    var bs = banksInFolder(fid);
+    var qn = 0;
+    bs.forEach(function (b) { qn += (b.questions ? b.questions.length : 0); });
+    return { banks: bs.length, questions: qn };
   }
   function totalQuestions() {
     return DB.banks.reduce(function (a, b) { return a + (b.questions ? b.questions.length : 0); }, 0);
@@ -1028,6 +1082,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       case 'home': html = viewHome(); break;
       case 'banks': html = viewBanks(); break;
       case 'bank': html = viewBank(); break;
+      case 'folder': html = viewFolder(); break;
       case 'import': html = viewImport(); break;
       case 'wrong': html = viewWrong(); break;
       case 'settings': html = viewSettings(); break;
@@ -1073,7 +1128,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   ];
 
   function sideHTML() {
-    var active = route.name === 'bank' ? 'banks' : route.name;
+    var active = (route.name === 'bank' || route.name === 'folder') ? 'banks' : route.name;
     var nav = NAV_ITEMS.map(function (t) {
       return '<button data-act="tab" data-tab="' + t.id + '" class="' + (active === t.id ? 'on' : '') + '">' +
         I[t.icon] + '<span>' + t.name + '</span></button>';
@@ -1107,7 +1162,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     var hide = route.name === 'practice' || route.name === 'result';
     var bar = $('#tabbar');
     bar.className = 'tabbar' + (hide ? ' hide' : '');
-    var active = route.name === 'bank' ? 'banks' : route.name;
+    var active = (route.name === 'bank' || route.name === 'folder') ? 'banks' : route.name;
     bar.innerHTML = tabs.map(function (t) {
       return '<button data-act="tab" data-tab="' + t.id + '" class="' + (active === t.id ? 'on' : '') + '">' +
         t.icon + '<span>' + t.name + '</span></button>';
@@ -1203,21 +1258,77 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   }
 
   /* ---------- 题库列表 ---------- */
+  function folderRow(f) {
+    var st = folderStats(f.id);
+    return '<button class="item" data-act="open-folder" data-id="' + f.id + '">' +
+      '<div class="ico orange">' + I.folder + '</div>' +
+      '<div class="grow"><div class="truncate" style="font-weight:550">' + esc(f.name) + '</div>' +
+      '<div class="meta">' + st.banks + ' 个题库 · ' + st.questions + ' 题</div></div>' +
+      '<div class="chev">' + I.chev + '</div></button>';
+  }
+
   function viewBanks() {
     var h = '<div class="topbar"><div class="title">题库</div></div>';
+    var folders = DB.folders || [];
+    var ungrouped = DB.banks.filter(function (b) { return !b.folderId || !getFolder(b.folderId); });
+    var canManage = DB.banks.length || folders.length;
     h += '<div class="page"><h1 class="large-title">题库</h1>' +
-      '<div class="sub">共 ' + DB.banks.length + ' 个 · ' + totalQuestions() + ' 道题' + (DB.banks.length ? (wide() ? ' · 右键可删除' : ' · 长按可删除') : '') + '</div>';
+      '<div class="sub">共 ' + DB.banks.length + ' 个题库 · ' + totalQuestions() + ' 道题' +
+        (folders.length ? ' · ' + folders.length + ' 个文件夹' : '') +
+        (canManage ? (wide() ? ' · 右键可管理' : ' · 长按可管理') : '') + '</div>';
 
     h += '<div class="section" style="margin-top:18px"><div class="list grid-list">' +
       '<button class="item" data-act="new-bank"><div class="ico green">' + I.plus + '</div><div class="grow"><div>新建空题库</div><div class="meta">手动添加或稍后导入</div></div></button>' +
-      '<button class="item" data-act="tab" data-tab="import"><div class="ico">' + I.down + '</div><div class="grow"><div>导入题库</div><div class="meta">JSON / 文本 / AI 提示词</div></div></button>' +
+      '<button class="item" data-act="new-folder"><div class="ico orange">' + I.folder + '</div><div class="grow"><div>新建文件夹</div><div class="meta">把题库按科目归类</div></div></button>' +
+      '<button class="item" data-act="tab" data-tab="import"><div class="ico">' + I.down + '</div><div class="grow"><div>导入题库 / 文件夹</div><div class="meta">JSON · 文本 · .zip · 文件夹</div></div></button>' +
       '</div></div>';
 
-    if (!DB.banks.length) {
+    if (!DB.banks.length && !folders.length) {
       h += '<div class="card" style="margin-top:24px"><div class="empty"><div class="ico">' + I.stack + '</div><b>空空如也</b><p>导入第一份题库开始练习</p></div></div>';
     } else {
-      h += '<div class="section"><div class="section-head"><h2>全部题库</h2></div><div class="list grid-list">' +
-        DB.banks.map(bankRow).join('') + '</div></div>';
+      if (folders.length) {
+        h += '<div class="section"><div class="section-head"><h2>文件夹</h2></div><div class="list">' +
+          folders.map(folderRow).join('') + '</div></div>';
+      }
+      if (ungrouped.length) {
+        h += '<div class="section"><div class="section-head"><h2>' + (folders.length ? '未分组' : '全部题库') + '</h2></div><div class="list grid-list">' +
+          ungrouped.map(bankRow).join('') + '</div></div>';
+      }
+    }
+    h += '</div>';
+    return h;
+  }
+
+  /* ---------- 文件夹详情 ---------- */
+  function viewFolder() {
+    var f = getFolder(route.params.id);
+    if (!f) return '<div class="page"><div class="empty"><b>文件夹不存在</b></div></div>';
+    var bs = banksInFolder(f.id);
+    var st = folderStats(f.id);
+    var h = '<div class="topbar"><button class="back" data-act="tab" data-tab="banks">' + I.back + '<span>题库</span></button><div class="title truncate">' + esc(f.name) + '</div></div>';
+    h += '<div class="page">';
+    h += '<h1 class="large-title" style="font-size:27px;margin-top:14px">' + esc(f.name) + '</h1>' +
+      '<div class="sub">' + st.banks + ' 个题库 · ' + st.questions + ' 道题</div>';
+    h += '<div class="pwrap"><div class="qcol">';
+    if (!bs.length) {
+      h += '<div class="card" style="margin-top:20px"><div class="empty"><div class="ico">' + I.folder + '</div>' +
+        '<b>文件夹是空的</b><p>在题库页长按题库选「移动到文件夹」，<br>或在「导入」页导入整个文件夹</p>' +
+        '<div style="margin-top:16px"><button class="btn primary" data-act="new-bank">新建空题库</button></div></div></div>';
+    } else {
+      h += '<div class="section" style="margin-top:20px"><div class="list grid-list">' + bs.map(bankRow).join('') + '</div></div>';
+    }
+    h += '</div><aside class="rail">' +
+      '<div class="section" style="margin-top:0"><div class="section-head" style="margin-bottom:8px"><h2 style="font-size:13px;color:var(--t2)">管理</h2></div><div class="list">' +
+      '<button class="item" data-act="rename-folder" data-id="' + f.id + '"><div class="ico gray">' + I.edit + '</div><div class="grow">重命名文件夹</div></button>' +
+      '<button class="item" data-act="delete-folder" data-id="' + f.id + '"><div class="ico red">' + I.trash + '</div><div class="grow" style="color:var(--red)">删除文件夹</div></button>' +
+      '</div></div></aside></div>';
+
+    if (!wide()) {
+      h += '<div class="section"><div class="list">' +
+        '<button class="item" data-act="rename-folder" data-id="' + f.id + '"><div class="ico gray">' + I.edit + '</div><div class="grow">重命名文件夹</div></button>' +
+        '<button class="item" data-act="delete-folder" data-id="' + f.id + '"><div class="ico red">' + I.trash + '</div><div class="grow" style="color:var(--red)">删除文件夹</div></button>' +
+        '</div></div>';
+      h += '<div class="footer-note">删除文件夹不会删除里面的题库，它们会回到「未分组」</div>';
     }
     h += '</div>';
     return h;
@@ -1229,10 +1340,11 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     if (!b) return '<div class="page"><div class="empty"><b>题库不存在</b></div></div>';
     var n = b.questions.length;
     var w = wrongCount(b.id);
+    var fb = b.folderId ? getFolder(b.folderId) : null;
     var h = '<div class="topbar"><button class="back" data-act="tab" data-tab="banks">' + I.back + '<span>题库</span></button><div class="title truncate">' + esc(b.name) + '</div></div>';
     h += '<div class="page">';
     h += '<h1 class="large-title" style="font-size:27px;margin-top:14px">' + esc(b.name) + '</h1>' +
-      '<div class="sub">' + n + ' 道题' + (w ? ' · 错题 ' + w + ' 道' : '') + '</div>';
+      '<div class="sub">' + (fb ? '文件夹「' + esc(fb.name) + '」 · ' : '') + n + ' 道题' + (w ? ' · 错题 ' + w + ' 道' : '') + '</div>';
 
     h += '<div class="pwrap"><div class="qcol">';
 
@@ -1260,6 +1372,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
 
     h += '</div><aside class="rail">' +
       '<div class="section" style="margin-top:0"><div class="section-head" style="margin-bottom:8px"><h2 style="font-size:13px;color:var(--t2)">管理</h2></div><div class="list">' +
+      '<button class="item" data-act="move-bank" data-id="' + b.id + '"><div class="ico gray">' + I.move + '</div><div class="grow">' + (b.folderId ? '移动到其他文件夹' : '移动到文件夹') + '</div></button>' +
       '<button class="item" data-act="rename-bank" data-id="' + b.id + '"><div class="ico gray">' + I.edit + '</div><div class="grow">重命名</div></button>' +
       (IS_MOBILE ? '' : '<button class="item" data-act="export-bank" data-id="' + b.id + '"><div class="ico gray">' + I.share + '</div><div class="grow">导出题库文件</div></button>') +
       '<button class="item" data-act="delete-bank" data-id="' + b.id + '"><div class="ico red">' + I.trash + '</div><div class="grow" style="color:var(--red)">删除题库</div></button>' +
@@ -1316,6 +1429,19 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       '<div class="hint">PDF 读取文字层，扫描件请先 OCR；Word 请用 .docx 格式。识别后会直接尝试切题，可在题库里逐题核对。</div>' +
       '</div></div>';
 
+    h += '<div class="section"><div class="card pad">' +
+      '<div class="row">' +
+        '<div style="width:44px;height:44px;border-radius:14px;background:rgba(255,149,0,.14);color:var(--orange);display:grid;place-items:center;flex:0 0 auto">' + I.folder + '</div>' +
+        '<div class="grow"><div style="font-weight:600;font-size:16px">导入文件夹</div>' +
+        '<div class="meta">一次导入整个文件夹 · .zip 压缩包 / 直接选文件夹</div></div>' +
+      '</div>' +
+      '<div style="margin-top:14px;display:flex;gap:10px">' +
+        '<button class="btn primary" style="flex:1" data-act="pick-zip">选择 .zip</button>' +
+        '<button class="btn" style="flex:1" data-act="pick-dir">选择文件夹</button>' +
+      '</div>' +
+      '<div class="hint">文件夹里的每个 .json / .txt 文件会变成一个题库，全部归进一个同名文件夹，重复的题库自动跳过。建议先解压 .zip 再选文件夹；iPhone 上直接用 .zip 即可。</div>' +
+      '</div></div>';
+
     h += '<div class="section"><div class="section-head"><h2>用 AI 整理（最稳）</h2></div>' +
       '<div class="card pad">' +
         '<div class="steps">' +
@@ -1337,6 +1463,8 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
         '<button class="btn primary" style="flex:1" data-act="parse-import">解析并保存</button>' +
       '</div>' +
       '<input type="file" id="fileInput" accept=".pdf,.docx,.txt,.md,.json" hidden>' +
+      '<input type="file" id="zipInput" accept=".zip" hidden>' +
+      '<input type="file" id="dirInput" webkitdirectory multiple hidden>' +
       '<div class="hint">纯文本格式示例：<br>1. 题干<br>A. 选项　B. 选项<br>答案：A<br>解析：……</div>' +
       '</div>';
 
@@ -2201,16 +2329,201 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     } else if (Array.isArray(obj.questions)) {
       groups = [obj];
     }
+    /* 备份里如果带文件夹，一并恢复，并重建题库的归属 */
+    var folderMap = {};
+    if (!Array.isArray(obj) && Array.isArray(obj.folders) && obj.folders.length) {
+      obj.folders.forEach(function (f) {
+        if (!f || !f.id || !f.name) return;
+        if (getFolder(f.id)) { folderMap[f.id] = f.id; return; }
+        var nf = { id: f.id, name: String(f.name), createdAt: f.createdAt || Date.now(), updatedAt: Date.now() };
+        DB.folders.unshift(nf);
+        delete DB.deletedFolders[nf.id];
+        folderMap[f.id] = nf.id;
+      });
+    }
     var count = 0;
     groups.forEach(function (g) {
+      if (!g) return;
       var qs = (g.questions || []).map(normalizeQuestion).filter(Boolean);
       if (!qs.length) return;
-      DB.banks.unshift({ id: uid(), name: g.name || String(fname || '').replace(/\.json$/i, '') || defaultBankName(), createdAt: Date.now(), updatedAt: Date.now(), questions: qs });
+      var bank = { id: uid(), name: g.name || String(fname || '').replace(/\.json$/i, '') || defaultBankName(), createdAt: Date.now(), updatedAt: Date.now(), questions: qs };
+      if (g.folderId && folderMap[g.folderId]) bank.folderId = folderMap[g.folderId];
+      DB.banks.unshift(bank);
       count += qs.length;
     });
     save(true);
     toast(count ? '已导入 ' + count + ' 道题' : '没找到题目');
     render();
+  }
+
+  /* =========================================================
+     导入文件夹（.zip 压缩包 / 直接选择文件夹）
+     ========================================================= */
+  /* 一段文字 → 若干题库 [{name, questions}]（支持 {banks:[...]} 合集、{questions:[...]}、纯文本） */
+  function parseBanksFromText(text, fallbackName) {
+    var out = [];
+    var obj = tryJSON(text);
+    if (obj && !Array.isArray(obj) && Array.isArray(obj.banks)) {
+      obj.banks.forEach(function (g) {
+        if (!g || !Array.isArray(g.questions)) return;
+        var qs = g.questions.map(normalizeQuestion).filter(Boolean);
+        if (qs.length) out.push({ name: g.name || fallbackName, questions: qs });
+      });
+      if (out.length) return out;
+    }
+    var parsed = parseInput(text);
+    if (parsed.questions.length) out.push({ name: parsed.name || fallbackName, questions: parsed.questions });
+    return out;
+  }
+  function stemKeyOf(q) {
+    return String((q && q.stem) || '').replace(/\s+/g, '').slice(0, 120);
+  }
+
+  /* entries: [{path, text}]，全部归进名为 folderName 的文件夹 */
+  function importFolderFromEntries(folderName, entries) {
+    folderName = String(folderName || '').trim() || '导入的文件夹';
+    if (!entries || !entries.length) { toast('没有可导入的题库文件'); return; }
+
+    /* 同名文件夹已存在就直接合并进去 */
+    var folder = null;
+    DB.folders.forEach(function (f) { if (!folder && f.name === folderName) folder = f; });
+    var isNew = !folder;
+    if (isNew) folder = { id: uid(), name: folderName, createdAt: Date.now(), updatedAt: Date.now() };
+
+    /* 去重：目标文件夹已有的题 + 这一批里先出现的题，重复率 ≥80% 视为同一份 */
+    var folderStems = {};
+    if (!isNew) {
+      banksInFolder(folder.id).forEach(function (b) {
+        (b.questions || []).forEach(function (q) { folderStems[stemKeyOf(q)] = 1; });
+      });
+    }
+    function overlap(qs, set) {
+      if (!qs.length) return 0;
+      var d = 0;
+      qs.forEach(function (q) { if (set[stemKeyOf(q)]) d++; });
+      return d / qs.length;
+    }
+    function bankStems(b) {
+      var m = {};
+      (b.questions || []).forEach(function (q) { m[stemKeyOf(q)] = 1; });
+      return m;
+    }
+    /* 之前单独导入过、还没归类的同一份题库：不重复创建，直接移进文件夹 */
+    var ungrouped = DB.banks.filter(function (b) { return !b.folderId || !getFolder(b.folderId); })
+      .map(function (b) { return { bank: b, stems: bankStems(b), used: false }; });
+
+    var batchStems = {};
+    var plannedNew = [], adoptList = [], dupBanks = 0, skippedFiles = 0, totalQ = 0;
+    entries.forEach(function (en) {
+      var base = String(en.path || '').split('/').pop() || '';
+      var fname = base.replace(/\.(json|txt|md)$/i, '');
+      var groups;
+      try { groups = parseBanksFromText(en.text, fname); } catch (e) { groups = []; }
+      if (!groups.length) { skippedFiles++; return; }
+      groups.forEach(function (g) {
+        var qs = g.questions;
+        if (overlap(qs, folderStems) >= 0.8 || overlap(qs, batchStems) >= 0.8) { dupBanks++; return; }
+        var hit = null;
+        for (var i = 0; i < ungrouped.length; i++) {
+          if (!ungrouped[i].used && overlap(qs, ungrouped[i].stems) >= 0.8) { hit = ungrouped[i]; break; }
+        }
+        qs.forEach(function (q) { batchStems[stemKeyOf(q)] = 1; });
+        if (hit) { hit.used = true; adoptList.push(hit.bank); return; }
+        plannedNew.push({ name: g.name || fname || '题库', questions: qs });
+        totalQ += qs.length;
+      });
+    });
+
+    if (!plannedNew.length && !adoptList.length) {
+      toast(dupBanks ? '这些题库已经在「' + folderName + '」里了' : '没有解析出题目，换一个文件试试');
+      return;
+    }
+    if (isNew) DB.folders.unshift(folder);
+    folder.updatedAt = Date.now();
+    var now = Date.now();
+    adoptList.forEach(function (b) { b.folderId = folder.id; b.updatedAt = now; });
+    plannedNew.forEach(function (g) {
+      DB.banks.unshift({
+        id: uid(), name: g.name, folderId: folder.id,
+        createdAt: now, updatedAt: now, questions: g.questions
+      });
+    });
+    save(true);
+    haptic(12);
+    var msg = '';
+    if (plannedNew.length) msg = '已导入 ' + plannedNew.length + ' 个题库 · ' + totalQ + ' 道题';
+    if (adoptList.length) msg += (msg ? '，' : '') + adoptList.length + ' 个已有题库已移入文件夹';
+    if (dupBanks) msg += '，跳过重复 ' + dupBanks + ' 个';
+    toast(msg);
+    go('folder', { id: folder.id });
+  }
+
+  function handleZipImport(f) {
+    if (f.size > 40 * 1048576) { toast('文件太大（上限 40MB）'); return; }
+    busy(true, '正在解压…');
+    readBuffer(f).then(function (buf) {
+      return loadScript(CDN.fflate).then(function () {
+        if (typeof fflate === 'undefined') throw new Error('lib');
+        var files = fflate.unzipSync(new Uint8Array(buf));
+        var clean = Object.keys(files).filter(function (p) {
+          if (/(^|\/)__MACOSX(\/|$)/.test(p)) return false;
+          var base = p.split('/').pop();
+          if (base && base.charAt(0) === '.') return false;
+          return true;
+        });
+        var entries = [];
+        var topFile = false;
+        var firstSeg = '';
+        clean.forEach(function (name) {
+          if (name.charAt(name.length - 1) === '/') return;
+          if (name.indexOf('/') < 0) { topFile = true; return; }
+          if (!firstSeg) firstSeg = name.split('/')[0];
+          var base = name.split('/').pop();
+          if (!/\.(json|txt|md)$/i.test(base)) return;
+          var u8 = files[name];
+          if (!u8 || u8.length > 12 * 1048576) return;
+          entries.push({ path: name, text: fflate.strFromU8(u8) });
+        });
+        var sameTop = !topFile && !!firstSeg && clean.every(function (p) { return p.split('/')[0] === firstSeg; });
+        var root = sameTop ? firstSeg : String(f.name || '').replace(/\.zip$/i, '');
+        return { root: root, entries: entries };
+      });
+    }).then(function (res) {
+      busy(false);
+      if (!res.entries.length) { toast('压缩包里没有 .json / .txt 题库文件'); return; }
+      importFolderFromEntries(res.root, res.entries);
+    }).catch(function () {
+      busy(false);
+      toast('解压失败，文件可能已损坏');
+    });
+  }
+
+  function handleDirImport(fileList) {
+    var arr = Array.prototype.slice.call(fileList);
+    var rel0 = arr[0].webkitRelativePath || arr[0].name || '';
+    var root = rel0.indexOf('/') >= 0 ? rel0.split('/')[0] : '导入的文件夹';
+    var picked = arr.filter(function (f) {
+      var p = f.webkitRelativePath || f.name || '';
+      if (/(^|\/)__MACOSX\//.test(p)) return false;
+      if (/^\./.test(f.name || '')) return false;
+      return /\.(json|txt|md)$/i.test(f.name || '') && f.size <= 12 * 1048576;
+    });
+    if (!picked.length) { toast('文件夹里没有 .json / .txt 题库文件'); return; }
+    busy(true, '正在读取文件夹…');
+    var entries = [];
+    var chain = Promise.resolve();
+    picked.forEach(function (f) {
+      chain = chain.then(function () {
+        return readFile(f).then(function (txt) { entries.push({ path: f.webkitRelativePath || f.name, text: txt }); });
+      });
+    });
+    chain.then(function () {
+      busy(false);
+      importFolderFromEntries(root, entries);
+    }).catch(function () {
+      busy(false);
+      toast('读取失败，换个文件夹试试');
+    });
   }
 
   /* =========================================================
@@ -2230,10 +2543,12 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   handlers['open-bank'] = function (el) { go('bank', { id: el.dataset.id }); };
 
   handlers['new-bank'] = function () {
-    modal({ title: '新建题库', fields: [{ name: 'name', label: '题库名称', placeholder: '例如：公考行测 500 题' }], okText: '创建' })
+    var inFolder = route.name === 'folder' ? getFolder(route.params.id) : null;
+    modal({ title: inFolder ? '新建题库 · ' + inFolder.name : '新建题库', fields: [{ name: 'name', label: '题库名称', placeholder: '例如：公考行测 500 题' }], okText: '创建' })
       .then(function (r) {
         if (!r) return;
         var bank = { id: uid(), name: (r.name || '').trim() || defaultBankName(), createdAt: Date.now(), updatedAt: Date.now(), questions: [] };
+        if (inFolder && getFolder(inFolder.id)) bank.folderId = inFolder.id;
         DB.banks.unshift(bank);
         save(true);
         go('bank', { id: bank.id });
@@ -2269,6 +2584,154 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   }
 
   handlers['delete-bank'] = function (el) { removeBank(el.dataset.id); };
+
+  /* ---- 文件夹 ---- */
+  handlers['new-folder'] = function () {
+    modal({ title: '新建文件夹', fields: [{ name: 'name', label: '文件夹名称', placeholder: '例如：烟草公基' }], okText: '创建' })
+      .then(function (r) {
+        if (!r) return;
+        var name = String(r.name || '').trim();
+        if (!name) { toast('起个名字吧'); return; }
+        var f = { id: uid(), name: name, createdAt: Date.now(), updatedAt: Date.now() };
+        DB.folders.unshift(f);
+        save(true);
+        haptic(12);
+        render();
+        toast('已创建文件夹');
+      });
+  };
+
+  handlers['open-folder'] = function (el) {
+    if (!getFolder(el.dataset.id)) return;
+    go('folder', { id: el.dataset.id });
+  };
+
+  function renameFolder(fid) {
+    var f = getFolder(fid);
+    if (!f) return;
+    modal({ title: '重命名文件夹', fields: [{ name: 'name', label: '文件夹名称', value: f.name }], okText: '保存' })
+      .then(function (r) {
+        if (!r) return;
+        var name = String(r.name || '').trim();
+        if (!name) return;
+        f.name = name;
+        f.updatedAt = Date.now();
+        save(true);
+        render();
+      });
+  }
+  handlers['rename-folder'] = function (el) { renameFolder(el.dataset.id); };
+
+  function removeFolder(fid) {
+    var f = getFolder(fid);
+    if (!f) return;
+    var n = banksInFolder(fid).length;
+    confirmBox('删除文件夹「' + f.name + '」？', n ? '里面的 ' + n + ' 个题库会保留，移到「未分组」' : '文件夹是空的', '删除', true).then(function (ok) {
+      if (!ok) return;
+      var now = Date.now();
+      DB.folders = DB.folders.filter(function (x) { return x.id !== fid; });
+      DB.deletedFolders[fid] = now;
+      DB.banks.forEach(function (b) {
+        if (b.folderId === fid) { delete b.folderId; b.updatedAt = now; }
+      });
+      save(true);
+      if (route.name === 'folder') go('banks'); else render();
+      toast('已删除文件夹');
+    });
+  }
+  handlers['delete-folder'] = function (el) { removeFolder(el.dataset.id); };
+
+  function setBankFolder(bank, folderId) {
+    if (!bank) return;
+    var f = folderId ? getFolder(folderId) : null;
+    if (folderId && !f) return;
+    if (f) bank.folderId = f.id; else delete bank.folderId;
+    bank.updatedAt = Date.now();
+    save(true);
+    haptic(10);
+    render();
+    toast(f ? '已移动到「' + f.name + '」' : '已移出文件夹');
+  }
+
+  /* 选文件夹底部面板：给题库换文件夹 */
+  function pickFolderForBank(bank) {
+    if (!bank) return;
+    if (document.querySelector('.modal-mask') || document.querySelector('.sheet-mask')) return;
+    var mask = document.createElement('div');
+    mask.className = 'sheet-mask';
+    var sheet = document.createElement('div');
+    sheet.className = 'sheet';
+    var openedAt = Date.now();
+    var curF = bank.folderId ? getFolder(bank.folderId) : null;
+    var rows = '';
+    DB.folders.forEach(function (f) {
+      var st = folderStats(f.id);
+      var on = curF && curF.id === f.id;
+      rows += '<button class="item" data-do="pick" data-id="' + f.id + '">' +
+        '<div class="ico orange">' + I.folder + '</div>' +
+        '<div class="grow"><div class="truncate" style="font-weight:550">' + esc(f.name) + '</div>' +
+        '<div class="meta">' + st.banks + ' 个题库</div></div>' +
+        (on ? '<div style="color:var(--blue);display:grid;place-items:center">' + I.check + '</div>' : '') +
+        '</button>';
+    });
+    sheet.innerHTML =
+      '<div class="grab"></div>' +
+      '<h3>移动到文件夹</h3>' +
+      '<div class="sh-sub truncate">' + esc(bank.name) + '</div>' +
+      '<div class="list">' + rows +
+        '<button class="item" data-do="new"><div class="ico green">' + I.plus + '</div>' +
+        '<div class="grow" style="font-weight:550">新建文件夹…</div></button>' +
+        (curF ? '<button class="item" data-do="none"><div class="ico gray">' + I.x + '</div>' +
+        '<div class="grow">移出文件夹（不分组）</div></button>' : '') +
+      '</div>' +
+      '<div style="margin-top:12px"><button class="btn wide" data-do="cancel" style="font-weight:600">取消</button></div>';
+
+    mask.addEventListener('click', function () {
+      if (Date.now() - openedAt > 260) close();
+    });
+    sheet.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var btn = e.target.closest('[data-do]');
+      if (!btn) return;
+      var what = btn.dataset.do;
+      if (what === 'cancel') { close(); return; }
+      if (what === 'pick') {
+        var fid = btn.dataset.id;
+        close();
+        setBankFolder(bank, fid);
+        return;
+      }
+      if (what === 'none') { close(); setBankFolder(bank, null); return; }
+      if (what === 'new') {
+        close();
+        setTimeout(function () {
+          modal({ title: '新建文件夹', fields: [{ name: 'name', label: '文件夹名称', placeholder: '例如：烟草公基' }], okText: '创建' })
+            .then(function (r) {
+              if (!r) return;
+              var name = String(r.name || '').trim();
+              if (!name) return;
+              var f = { id: uid(), name: name, createdAt: Date.now(), updatedAt: Date.now() };
+              DB.folders.unshift(f);
+              save(true);
+              setBankFolder(bank, f.id);
+            });
+        }, 200);
+      }
+    });
+    document.body.appendChild(mask);
+    document.body.appendChild(sheet);
+    requestAnimationFrame(function () { mask.classList.add('in'); sheet.classList.add('in'); });
+
+    function close() {
+      mask.classList.remove('in');
+      sheet.classList.remove('in');
+      setTimeout(function () { mask.remove(); sheet.remove(); }, 320);
+    }
+  }
+  handlers['move-bank'] = function (el) {
+    var b = getBank(el.dataset.id);
+    if (b) pickFolderForBank(b);
+  };
 
   handlers['export-bank'] = function (el) {
     var b = getBank(el.dataset.id);
@@ -2375,6 +2838,8 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   };
 
   handlers['pick-file'] = function () { var f = $('#fileInput'); if (f) f.click(); };
+  handlers['pick-zip'] = function () { var f = $('#zipInput'); if (f) f.click(); };
+  handlers['pick-dir'] = function () { var f = $('#dirInput'); if (f) f.click(); };
 
   handlers['parse-import'] = function () {
     var t = $('#importText');
@@ -2411,10 +2876,10 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   handlers['toggle-haptic'] = function () { DB.settings.haptic = !DB.settings.haptic; save(); render(); if (DB.settings.haptic) haptic(20); };
 
   handlers['export-all'] = function () {
-    download('题库备份-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify({ app: 'quiz', version: 2, banks: DB.banks }, null, 2));
+    download('题库备份-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify({ app: 'quiz', version: 3, banks: DB.banks, folders: DB.folders }, null, 2));
   };
   handlers['copy-all'] = function () {
-    copyText(JSON.stringify({ app: 'quiz', version: 2, banks: DB.banks }));
+    copyText(JSON.stringify({ app: 'quiz', version: 3, banks: DB.banks, folders: DB.folders }));
   };
   handlers['install-help'] = function () {
     infoModal({
@@ -2468,6 +2933,8 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       var now = Date.now();
       DB.banks.forEach(function (b) { DB.deleted[b.id] = now; });
       DB.banks = [];
+      DB.folders.forEach(function (f) { DB.deletedFolders[f.id] = now; });
+      DB.folders = [];
       DB.wrong = {};
       DB.history = [];
       DB.session = null;
@@ -2745,6 +3212,8 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       '<h3 class="truncate">' + esc(bank.name) + '</h3>' +
       '<div class="sh-sub">' + n + ' 道题</div>' +
       '<div class="list">' +
+        '<button class="item" data-do="move"><div class="ico gray">' + I.move + '</div>' +
+        '<div class="grow" style="font-weight:550">移动到文件夹…</div></button>' +
         '<button class="item" data-do="del"><div class="ico red">' + I.trash + '</div>' +
         '<div class="grow" style="color:var(--red);font-weight:550">删除题库</div></button>' +
       '</div>' +
@@ -2760,10 +3229,60 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       if (!btn) return;
       var what = btn.dataset.do;
       if (what === 'cancel') { close(); return; }
+      if (what === 'move') {
+        close();
+        setTimeout(function () { pickFolderForBank(bank); }, 220);
+        return;
+      }
       if (what === 'del') {
         close();
         setTimeout(function () { removeBank(bank.id); }, 200);
       }
+    });
+    document.body.appendChild(mask);
+    document.body.appendChild(sheet);
+    requestAnimationFrame(function () { mask.classList.add('in'); sheet.classList.add('in'); });
+
+    function close() {
+      mask.classList.remove('in');
+      sheet.classList.remove('in');
+      setTimeout(function () { mask.remove(); sheet.remove(); }, 320);
+    }
+  }
+
+  /* ---------- 长按文件夹：快捷操作面板 ---------- */
+  function openFolderActions(folder) {
+    if (document.querySelector('.modal-mask') || document.querySelector('.sheet-mask')) return;
+    var openedAt = Date.now();
+    var mask = document.createElement('div');
+    mask.className = 'sheet-mask';
+    var sheet = document.createElement('div');
+    sheet.className = 'sheet';
+    var st = folderStats(folder.id);
+    sheet.innerHTML =
+      '<div class="grab"></div>' +
+      '<h3 class="truncate">' + esc(folder.name) + '</h3>' +
+      '<div class="sh-sub">' + st.banks + ' 个题库 · ' + st.questions + ' 道题</div>' +
+      '<div class="list">' +
+        '<button class="item" data-do="open"><div class="ico orange">' + I.folder + '</div><div class="grow" style="font-weight:550">打开文件夹</div></button>' +
+        '<button class="item" data-do="rename"><div class="ico gray">' + I.edit + '</div><div class="grow" style="font-weight:550">重命名</div></button>' +
+        '<button class="item" data-do="del"><div class="ico red">' + I.trash + '</div><div class="grow" style="color:var(--red);font-weight:550">删除文件夹</div></button>' +
+      '</div>' +
+      '<div style="margin-top:12px"><button class="btn wide" data-do="cancel" style="font-weight:600">取消</button></div>';
+
+    mask.addEventListener('click', function () {
+      if (lpGuard) { lpGuard = false; return; }
+      if (Date.now() - openedAt > 260) close();
+    });
+    sheet.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var btn = e.target.closest('[data-do]');
+      if (!btn) return;
+      var what = btn.dataset.do;
+      if (what === 'cancel') { close(); return; }
+      if (what === 'open') { close(); setTimeout(function () { go('folder', { id: folder.id }); }, 180); return; }
+      if (what === 'rename') { close(); setTimeout(function () { renameFolder(folder.id); }, 200); return; }
+      if (what === 'del') { close(); setTimeout(function () { removeFolder(folder.id); }, 200); }
     });
     document.body.appendChild(mask);
     document.body.appendChild(sheet);
@@ -2790,7 +3309,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
 
   document.addEventListener('pointerdown', function (e) {
     if (e.button != null && e.button !== 0) return;
-    var el = e.target.closest('[data-act="open-bank"]');
+    var el = e.target.closest('[data-act="open-bank"], [data-act="open-folder"]');
     if (!el) return;
     lpFired = false;
     lpStart = { x: e.clientX, y: e.clientY };
@@ -2799,12 +3318,13 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     lpTimer = setTimeout(function () {
       lpTimer = null;
       el.classList.remove('press');
-      var b = getBank(el.dataset.id);
-      if (!b) return;
+      var isFolder = el.dataset.act === 'open-folder';
+      var target = isFolder ? getFolder(el.dataset.id) : getBank(el.dataset.id);
+      if (!target) return;
       lpFired = true;
       lpGuard = true;   /* 抬手时浏览器会在遮罩上补一次 click，这里吞掉，避免面板刚弹出就被关掉 */
       haptic(14);
-      openBankActions(b);
+      if (isFolder) openFolderActions(target); else openBankActions(target);
     }, 480);
   }, true);
 
@@ -2817,12 +3337,17 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   document.addEventListener('pointercancel', lpStop, true);
 
   document.addEventListener('contextmenu', function (e) {
-    var el = e.target.closest('[data-act="open-bank"]');
+    var el = e.target.closest('[data-act="open-bank"], [data-act="open-folder"]');
     if (!el) return;
     e.preventDefault();
     lpStop();
-    var b = getBank(el.dataset.id);
-    if (b) openBankActions(b);
+    if (el.dataset.act === 'open-folder') {
+      var f = getFolder(el.dataset.id);
+      if (f) openFolderActions(f);
+    } else {
+      var b = getBank(el.dataset.id);
+      if (b) openBankActions(b);
+    }
   });
 
   /* ---------- 长按选项：排除 / 恢复（450ms，桌面端右键等效） ---------- */
@@ -2889,7 +3414,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     if (Date.now() - opFiredAt < 800) { opFiredAt = 0; e.preventDefault(); e.stopPropagation(); return; }
     var el = e.target.closest('[data-act]');
     if (!el) return;
-    if (lpFired && el.dataset.act === 'open-bank') { lpFired = false; e.preventDefault(); e.stopPropagation(); return; }
+    if (lpFired && (el.dataset.act === 'open-bank' || el.dataset.act === 'open-folder')) { lpFired = false; e.preventDefault(); e.stopPropagation(); return; }
     lpFired = false;
     var act = el.dataset.act;
     if (!handlers[act]) return;
@@ -2898,11 +3423,25 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   });
 
   document.addEventListener('change', function (e) {
-    if (e.target.id !== 'fileInput') return;
-    var f = e.target.files && e.target.files[0];
-    if (!f) return;
-    handleFile(f);
-    e.target.value = '';
+    if (e.target.id === 'fileInput') {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      handleFile(f);
+      e.target.value = '';
+      return;
+    }
+    if (e.target.id === 'zipInput') {
+      var zf = e.target.files && e.target.files[0];
+      if (!zf) return;
+      handleZipImport(zf);
+      e.target.value = '';
+      return;
+    }
+    if (e.target.id === 'dirInput') {
+      var fs = e.target.files;
+      if (fs && fs.length) handleDirImport(fs);
+      e.target.value = '';
+    }
   });
 
   document.addEventListener('input', function (e) {

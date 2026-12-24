@@ -79,13 +79,12 @@ A. 选项　B. 选项　C. 选项　D. 选项
 
 ## 云同步（可选）
 
-默认开启，用的是公共 Supabase 项目里的一张表，**不同空间码之间的数据互不可见**（行级隔离）。想完全自建：
+v2.0 起**默认关闭云同步**以保护隐私；开启时自动生成 16 位高熵随机空间码，手机和电脑填入同一个空间码即可互通。
 
-1. 建一个 Supabase 项目，新建表 `qn_notes`：`id text primary key`、`space text`、`payload jsonb`、`updated_at text`。
-2. 打开 RLS 并给 `anon` 放开 `select / insert / update / delete`。
-3. 改 `index.html` 里的 `SUPABASE_URL`、`SUPABASE_KEY` 和默认空间码（搜索 `qz7m3k9x2r5t`）。
-
-不想同步就在「设置」里关掉云同步，数据只留在这台设备。
+> 安全提示：如需完全私有部署，建议自建 Supabase 项目并使用 Auth 或 Edge Function 按空间鉴权（不要对匿名用户直接放开全表无条件读写）：
+> 1. 新建表 `qn_notes`（推荐使用复合主键 `(space, id)`）。
+> 2. 启用 RLS 并通过 RPC / Auth JWT 校验空间权限。
+> 3. 在 `index.html` 的 `CLOUD` 对象中配置你的 `url` 和 `key`。
 
 ## 自己部署
 

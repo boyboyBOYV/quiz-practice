@@ -137,7 +137,42 @@ html[data-theme="dark"] mark.stem-hl{background:rgba(255,214,10,.32)}
 .item .chev{color:var(--t3);flex:0 0 auto;display:grid;place-items:center}
 .meta{font-size:13px;color:var(--t2);margin-top:2px}
 .list .item{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.list .item *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .list .item.press{background:var(--fill-2);transform:scale(.985);transition:transform .2s var(--ease),background .16s}
+.mini-bar{height:4px;border-radius:99px;background:var(--fill);overflow:hidden;margin-top:7px}
+.mini-bar > i{display:block;height:100%;border-radius:99px;background:var(--blue);transition:width .35s var(--ease)}
+.mini-bar.ok > i{background:var(--green)}
+.row-wrap{display:flex;align-items:center;gap:8px;background:var(--elev);position:relative;padding-right:12px}
+.row-wrap+.row-wrap::before{content:"";position:absolute;left:16px;right:0;top:0;height:.5px;background:var(--sep)}
+.row-wrap .item{flex:1;min-width:0;background:transparent;box-shadow:none;padding-right:8px}
+.row-wrap .item::before{display:none !important}
+.grid-list .row-wrap{border-radius:16px;box-shadow:var(--shadow);transition:transform .16s var(--ease),box-shadow .2s}
+.grid-list .row-wrap+.row-wrap::before{display:none}
+.grid-list .row-wrap .item{box-shadow:none;transform:none !important}
+.filter-chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.filter-chips::-webkit-scrollbar{display:none}
+.fchip{flex:0 0 auto;height:31px;padding:0 12px;border-radius:99px;background:var(--fill);color:var(--t2);font-size:12.5px;font-weight:600;transition:.16s}
+.fchip.on{background:var(--blue);color:#fff}
+.fchip:active{transform:scale(.96)}
+.wrong-card{background:var(--elev);border-radius:18px;box-shadow:var(--shadow);padding:15px 16px;margin-bottom:12px}
+.wrong-card .wc-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;font-size:12px;color:var(--t2)}
+.wrong-card .wc-stem{font-size:15.5px;line-height:1.55;font-weight:550;word-break:break-word;white-space:pre-wrap}
+.wrong-card .wc-ans{margin-top:9px;display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--t2)}
+.wrong-card .wc-ans s{text-decoration:none;color:var(--red);font-weight:600}
+.wrong-card .wc-ans b{color:var(--green);font-weight:600}
+.wrong-card .wc-ana{margin-top:8px;padding-top:8px;border-top:.5px solid var(--sep);font-size:13px;line-height:1.6;color:var(--t2);white-space:pre-wrap}
+.wrong-card .wc-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px;padding-top:10px;border-top:.5px solid var(--sep)}
+.wrong-card .wc-acts .btn.small{height:32px;font-size:12.5px;padding:0 10px;border-radius:9px}
+.note-box{margin-top:10px;border-radius:12px;padding:10px 12px;background:var(--bg-2);border:.5px solid var(--sep);font-size:13px;line-height:1.55;color:var(--text)}
+.note-box .nh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--t2);font-weight:600;margin-bottom:4px}
+.note-box .nb{white-space:pre-wrap;word-break:break-word}
+.favbtn{width:34px;height:34px;background:var(--fill-2);color:var(--t2);transition:color .18s,background .18s,transform .15s}
+.favbtn.on{color:var(--orange);background:rgba(255,149,0,.14)}
+.inline-tags{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.inline-tags .tag{font-size:11px;padding:1px 6px;border-radius:6px}
+.tag.red{background:var(--red-soft);color:var(--red)}
+.tag.green{background:var(--green-soft);color:var(--green)}
+.tag.orange{background:rgba(255,149,0,.14);color:var(--orange)}
 
 /* 分段控件 */
 .seg{display:flex;background:var(--fill);border-radius:12px;padding:2px;position:relative;gap:2px}
@@ -168,6 +203,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
 .opt[data-state="dim"]{opacity:.55}
 /* 长按排除：选项整体变淡，选项圈被一条斜线划掉 */
 .opt{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.opt *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .opt[data-elim="1"]{background:var(--fill-2);box-shadow:0 0 0 .5px var(--sep)}
 .opt[data-elim="1"] .txt{color:var(--t3)}
 .opt[data-elim="1"] .key{position:relative;color:var(--t3);background:var(--fill)}
@@ -265,9 +301,13 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
 
 /* Toast */
 #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,14px);z-index:90;
-  background:rgba(30,30,32,.92);color:#fff;font-size:14px;font-weight:500;padding:10px 18px;border-radius:99px;
-  opacity:0;pointer-events:none;transition:.28s var(--ease);max-width:80vw;text-align:center;backdrop-filter:blur(10px)}
+  background:rgba(30,30,32,.92);color:#fff;font-size:13.5px;font-weight:500;padding:9px 16px;border-radius:99px;
+  opacity:0;pointer-events:none;transition:.28s var(--ease);width:max-content;max-width:92vw;text-align:center;backdrop-filter:blur(10px);
+  display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
 #toast.in{opacity:1;transform:translate(-50%,0)}
+#toast.has-undo{pointer-events:auto;padding-right:12px}
+#toast .tundo{border:0;background:rgba(255,255,255,.2);color:#64D2FF;font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;cursor:pointer;flex:0 0 auto}
+#toast .tundo:active{background:rgba(255,255,255,.32)}
 
 /* 处理中 */
 #busy{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.94);z-index:95;display:flex;align-items:center;gap:10px;
@@ -294,7 +334,11 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
 .hero .greet{font-size:14px;color:var(--t2);font-weight:500}
 .hero h1{font-size:34px;font-weight:700;letter-spacing:-1px;line-height:1.16;margin-top:2px}
 .hero h1 em{font-style:normal;color:var(--blue)}
-.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.stat-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
+@media (min-width:680px){.stat-row{grid-template-columns:repeat(4,1fr)}}
+.cont-list{display:flex;flex-direction:column;gap:10px}
+.cont .mini-bar{background:rgba(255,255,255,.26);margin-top:6px;height:4px}
+.cont .mini-bar > i{background:#fff}
 .stat{background:var(--elev);border-radius:18px;padding:14px 12px;box-shadow:var(--shadow);text-align:center}
 .stat b{display:block;font-size:23px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
 .stat span{font-size:11.5px;color:var(--t2);font-weight:500}
@@ -536,16 +580,65 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     return {
       banks: [],
       folders: [],        // {id, name, createdAt, updatedAt}
-      wrong: {},          // "bankId|qid" -> {n, t}
+      wrong: {},          // "bankId|qid" -> {n, wrongTotal, streak, lastWrongAns, lastWrongAt, resolved, t, del?}
+      progress: {},       // "bankId|qid" -> {status:'ok'|'no', lastAns, count, okCount, t}
+      sessions: {},       // bankId -> sessionObj
+      deletedSessions: {},// bankId -> 删除/完成时间戳（同步墓碑）
+      activeBankId: null, // 当前练习页面所在的题库 ID
+      favs: {},           // "bankId|qid" -> {on, t}
+      notes: {},          // "bankId|qid" -> {text, t}
+      daily: {},          // "YYYY-MM-DD" -> {n, ok, t}
       deleted: {},        // bankId -> 删除时间戳（同步用的墓碑）
       deletedFolders: {}, // folderId -> 删除时间戳
       history: [],        // {bankId, at, total, correct, ms, mode}
       settings: {
-        theme: 'auto', size: 'md', haptic: true, autoNext: false,
+        theme: 'auto', size: 'md', haptic: true, autoNext: false, masterStreak: 2,
         sync: false, space: '', lastSync: 0
       },
-      session: null
+      session: null       // 仅兼容旧版迁移，运行时统一使用 sessions[bankId]
     };
+  }
+  function dayKey(ts) {
+    var d = ts ? new Date(ts) : new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function pruneDaily() {
+    var cutoff = dayKey(Date.now() - 366 * 86400000);
+    Object.keys(DB.daily || {}).forEach(function (k) {
+      if (k < cutoff) delete DB.daily[k];
+    });
+  }
+  function normalizeWrongEntry(v) {
+    if (!v || typeof v !== 'object') return null;
+    var t = Number(v.t) || 0;
+    if (v.del) {
+      return {
+        n: 0,
+        wrongTotal: Number(v.wrongTotal) || 0,
+        streak: 0,
+        lastWrongAns: String(v.lastWrongAns || ''),
+        lastWrongAt: Number(v.lastWrongAt) || 0,
+        resolved: true,
+        t: t,
+        del: true
+      };
+    }
+    var legacyN = Number(v.n) || 0;
+    var wrongTotal = Math.max(1, Number(v.wrongTotal) || legacyN || 1);
+    var resolved = typeof v.resolved === 'boolean' ? v.resolved : legacyN <= 0;
+    var streak = Math.max(0, Number(v.streak) || 0);
+    return {
+      n: resolved ? 0 : Math.max(1, legacyN || 1),
+      wrongTotal: wrongTotal,
+      streak: streak,
+      lastWrongAns: String(v.lastWrongAns || ''),
+      lastWrongAt: Number(v.lastWrongAt) || t || 0,
+      resolved: resolved,
+      t: t || Date.now()
+    };
+  }
+  function cloneObj(o) {
+    try { return JSON.parse(JSON.stringify(o)); } catch (e) { return null; }
   }
   function genSpaceCode() {
     var chars = 'abcdefghijkmnpqrstuvwxyz23456789';
@@ -604,12 +697,33 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     if (!o || typeof o !== 'object') return d;
     d.banks = Array.isArray(o.banks) ? o.banks : [];
     d.folders = Array.isArray(o.folders) ? o.folders : [];
-    d.wrong = o.wrong || {};
+    d.wrong = {};
+    var rw = (o.wrong && typeof o.wrong === 'object') ? o.wrong : {};
+    Object.keys(rw).forEach(function (k) {
+      var n = normalizeWrongEntry(rw[k]);
+      if (n) d.wrong[k] = n;
+    });
+    d.progress = (o.progress && typeof o.progress === 'object') ? o.progress : {};
+    d.sessions = (o.sessions && typeof o.sessions === 'object') ? o.sessions : {};
+    d.deletedSessions = (o.deletedSessions && typeof o.deletedSessions === 'object') ? o.deletedSessions : {};
+    d.activeBankId = o.activeBankId || null;
+    d.favs = (o.favs && typeof o.favs === 'object') ? o.favs : {};
+    d.notes = (o.notes && typeof o.notes === 'object') ? o.notes : {};
+    d.daily = (o.daily && typeof o.daily === 'object') ? o.daily : {};
     d.deleted = o.deleted || {};
     d.deletedFolders = o.deletedFolders || {};
     d.history = Array.isArray(o.history) ? o.history : [];
     d.settings = Object.assign(d.settings, o.settings || {});
-    d.session = o.session || null;
+    if (d.settings.masterStreak === undefined || isNaN(Number(d.settings.masterStreak))) d.settings.masterStreak = 2;
+    else d.settings.masterStreak = Number(d.settings.masterStreak);
+    /* 兼容迁移旧版单一 DB.session -> sessions[bankId] */
+    if (o.session && typeof o.session === 'object' && o.session.bankId && !o.session.finished && !d.sessions[o.session.bankId]) {
+      var ms = Object.assign({}, o.session);
+      ms.updatedAt = Number(ms.updatedAt) || Number(ms.startedAt) || Date.now();
+      ms.scope = ms.scope || (ms.onlyWrong ? 'wrong' : 'all');
+      d.sessions[ms.bankId] = ms;
+    }
+    d.session = null;
     return d;
   }
   function loadDB() {
@@ -634,7 +748,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
           applySize();
           if (canRenderNow()) render();
         }
-      } else if (DB.banks.length || DB.folders.length || Object.keys(DB.wrong).length) {
+      } else if (DB.banks.length || DB.folders.length || Object.keys(DB.wrong).length || Object.keys(DB.progress).length || Object.keys(DB.sessions).length) {
         persist();
       }
     }).catch(function () {});
@@ -708,12 +822,18 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   }
   function cloudPush() {
     var payload = {
-      v: 1,
+      v: 2,
       at: Date.now(),
       device: deviceName(),
       banks: DB.banks,
       folders: DB.folders,
       wrong: DB.wrong,
+      progress: DB.progress,
+      sessions: DB.sessions,
+      deletedSessions: DB.deletedSessions,
+      favs: DB.favs,
+      notes: DB.notes,
+      daily: DB.daily,
       deleted: DB.deleted,
       deletedFolders: DB.deletedFolders,
       history: DB.history
@@ -810,25 +930,126 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       if (b.folderId && !fmap[b.folderId]) { delete b.folderId; changed = true; }
     });
 
+    /* 错题档案：双状态合并（按最新时间戳，非删除态保留最大累计错题次数） */
     var rw = (remote.wrong && typeof remote.wrong === 'object') ? remote.wrong : {};
     Object.keys(rw).forEach(function (k) {
-      var r = rw[k];
-      if (!r || typeof r !== 'object') return;
-      var l = DB.wrong[k];
-      var rt = Number(r.t) || 0;
-      var lt = l ? (Number(l.t) || 0) : -1;
+      var r = normalizeWrongEntry(rw[k]);
+      if (!r) return;
+      var l = normalizeWrongEntry(DB.wrong[k]);
       if (!l) {
-        DB.wrong[k] = r.del ? { n: 0, t: rt || Date.now(), del: true } : { n: Number(r.n) || 1, t: rt || Date.now() };
+        DB.wrong[k] = r;
         changed = true;
-      } else if (rt > lt) {
-        if (r.del || (Number(r.n) || 0) <= 0) {
-          if (!l.del || l.t !== rt) { DB.wrong[k] = { n: 0, t: rt, del: true }; changed = true; }
-        } else {
-          DB.wrong[k] = { n: Number(r.n) || 1, t: rt };
+        return;
+      }
+      var maxWrongTotal = Math.max(Number(l.wrongTotal) || 0, Number(r.wrongTotal) || 0);
+      if (r.t > l.t) {
+        if (!r.del && maxWrongTotal > r.wrongTotal) r.wrongTotal = maxWrongTotal;
+        if (!r.lastWrongAns && l.lastWrongAns) { r.lastWrongAns = l.lastWrongAns; r.lastWrongAt = l.lastWrongAt; }
+        DB.wrong[k] = r;
+        changed = true;
+      } else if (r.t === l.t) {
+        if (!r.del && !l.del && maxWrongTotal > l.wrongTotal) {
+          l.wrongTotal = maxWrongTotal;
+          DB.wrong[k] = l;
           changed = true;
         }
-      } else if (rt === lt && !r.del && !l.del && (Number(r.n) || 0) > (Number(l.n) || 0)) {
-        l.n = Number(r.n);
+      } else if (!l.del && !r.del && maxWrongTotal > l.wrongTotal) {
+        l.wrongTotal = maxWrongTotal;
+        if (!l.lastWrongAns && r.lastWrongAns) { l.lastWrongAns = r.lastWrongAns; l.lastWrongAt = r.lastWrongAt; }
+        DB.wrong[k] = l;
+        changed = true;
+      }
+    });
+
+    /* 永久刷题状态：按最新时间戳合并（同时间戳取较大做题次数） */
+    var rp = (remote.progress && typeof remote.progress === 'object') ? remote.progress : {};
+    Object.keys(rp).forEach(function (k) {
+      var r = rp[k];
+      if (!r || typeof r !== 'object') return;
+      var l = DB.progress[k];
+      var rt = Number(r.t) || 0;
+      var lt = l ? (Number(l.t) || 0) : -1;
+      if (!l || rt > lt || (rt === lt && (Number(r.count) || 0) > (Number(l.count) || 0))) {
+        DB.progress[k] = {
+          status: r.status === 'ok' ? 'ok' : 'no',
+          lastAns: String(r.lastAns || ''),
+          count: Math.max(0, Number(r.count) || 0),
+          okCount: Math.max(0, Number(r.okCount) || 0),
+          t: rt
+        };
+        changed = true;
+      }
+    });
+
+    /* 收藏与个人笔记：按最新时间戳合并 */
+    var rfav = (remote.favs && typeof remote.favs === 'object') ? remote.favs : {};
+    Object.keys(rfav).forEach(function (k) {
+      var r = rfav[k];
+      if (!r || typeof r !== 'object') return;
+      var l = DB.favs[k];
+      if (!l || (Number(r.t) || 0) > (Number(l.t) || 0)) {
+        DB.favs[k] = { on: !!r.on, t: Number(r.t) || 0 };
+        changed = true;
+      }
+    });
+    var rnotes = (remote.notes && typeof remote.notes === 'object') ? remote.notes : {};
+    Object.keys(rnotes).forEach(function (k) {
+      var r = rnotes[k];
+      if (!r || typeof r !== 'object') return;
+      var l = DB.notes[k];
+      if (!l || (Number(r.t) || 0) > (Number(l.t) || 0)) {
+        DB.notes[k] = { text: String(r.text || ''), t: Number(r.t) || 0 };
+        changed = true;
+      }
+    });
+
+    /* 每日打卡统计：按日期取最大值 */
+    var rdaily = (remote.daily && typeof remote.daily === 'object') ? remote.daily : {};
+    Object.keys(rdaily).forEach(function (k) {
+      var r = rdaily[k];
+      if (!r || typeof r !== 'object') return;
+      var l = DB.daily[k];
+      var nn = Math.max(l ? (Number(l.n) || 0) : 0, Number(r.n) || 0);
+      var ok = Math.max(l ? (Number(l.ok) || 0) : 0, Number(r.ok) || 0);
+      var tt = Math.max(l ? (Number(l.t) || 0) : 0, Number(r.t) || 0);
+      if (!l || nn !== l.n || ok !== l.ok || tt !== l.t) {
+        DB.daily[k] = { n: nn, ok: ok, t: tt };
+        changed = true;
+      }
+    });
+
+    /* 每题库独立会话进度：墓碑优先，否则按 updatedAt 逐题库取新（正在练习中的当前库不覆盖） */
+    var rdelS = (remote.deletedSessions && typeof remote.deletedSessions === 'object') ? remote.deletedSessions : {};
+    Object.keys(rdelS).forEach(function (bid) {
+      if (!DB.deletedSessions[bid] || Number(rdelS[bid]) > Number(DB.deletedSessions[bid])) {
+        DB.deletedSessions[bid] = Number(rdelS[bid]) || 0;
+        changed = true;
+      }
+    });
+    var rsess = (remote.sessions && typeof remote.sessions === 'object') ? remote.sessions : {};
+    var bmap = {};
+    DB.banks.forEach(function (b) { bmap[b.id] = 1; });
+    Object.keys(rsess).forEach(function (bid) {
+      var r = rsess[bid];
+      if (!r || typeof r !== 'object' || r.finished || !bmap[bid]) return;
+      if (route.name === 'practice' && DB.activeBankId === bid) return;
+      var rt = Number(r.updatedAt) || Number(r.startedAt) || 0;
+      var delT = Number(DB.deletedSessions[bid]) || 0;
+      if (delT >= rt) return;
+      var l = DB.sessions[bid];
+      var lt = l ? (Number(l.updatedAt) || Number(l.startedAt) || 0) : -1;
+      if (!l || rt > lt) {
+        DB.sessions[bid] = r;
+        changed = true;
+      }
+    });
+    Object.keys(DB.sessions).forEach(function (bid) {
+      if (!bmap[bid]) { delete DB.sessions[bid]; changed = true; return; }
+      if (route.name === 'practice' && DB.activeBankId === bid) return;
+      var s = DB.sessions[bid];
+      var st = s ? (Number(s.updatedAt) || Number(s.startedAt) || 0) : 0;
+      if ((Number(DB.deletedSessions[bid]) || 0) >= st) {
+        delete DB.sessions[bid];
         changed = true;
       }
     });
@@ -939,17 +1160,36 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     edit: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 00-3-3L5 17v3z"/><path d="M14.5 6.5l3 3"/></svg>',
     share: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5"/><path d="M8 7l4-3.5L16 7"/><path d="M4.5 13.5v5A2 2 0 006.5 20.5h11a2 2 0 002-2v-5"/></svg>',
     folder: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.3 7.4a2.1 2.1 0 012.1-2.1h3.9l2 2.2h7.3a2.1 2.1 0 012.1 2.1v7.5a2.1 2.1 0 01-2.1 2.1H5.4a2.1 2.1 0 01-2.1-2.1z"/></svg>',
-    move: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.3 7.4a2.1 2.1 0 012.1-2.1h3.9l2 2.2h7.3a2.1 2.1 0 012.1 2.1v7.5a2.1 2.1 0 01-2.1 2.1H5.4a2.1 2.1 0 01-2.1-2.1z"/><path d="M12 10.8v5.4M9.6 13.8l2.4 2.4 2.4-2.4"/></svg>'
+    move: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.3 7.4a2.1 2.1 0 012.1-2.1h3.9l2 2.2h7.3a2.1 2.1 0 012.1 2.1v7.5a2.1 2.1 0 01-2.1 2.1H5.4a2.1 2.1 0 01-2.1-2.1z"/><path d="M12 10.8v5.4M9.6 13.8l2.4 2.4 2.4-2.4"/></svg>',
+    star: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l2.6 5.3 5.9.9-4.3 4.2 1 5.9L12 16.7l-5.2 2.8 1-5.9L3.5 9.4l5.9-.9L12 3.2z"/></svg>',
+    starFill: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2l2.6 5.3 5.9.9-4.3 4.2 1 5.9L12 16.7l-5.2 2.8 1-5.9L3.5 9.4l5.9-.9L12 3.2z"/></svg>',
+    note: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>'
   };
 
-  /* ---------- Toast ---------- */
+  /* ---------- Toast（支持 5 秒撤销按钮） ---------- */
   var toastTimer = null;
-  function toast(msg) {
+  function toast(msg, opts) {
     var t = $('#toast');
-    t.textContent = msg;
-    t.classList.add('in');
+    if (!t) return;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.classList.remove('in'); }, 1900);
+    if (opts && typeof opts.undo === 'function') {
+      t.innerHTML = '<span>' + esc(msg) + '</span><button class="tundo" type="button">' + esc(opts.undoText || '撤销') + '</button>';
+      t.classList.add('has-undo', 'in');
+      var ub = t.querySelector('.tundo');
+      if (ub) {
+        ub.onclick = function () {
+          clearTimeout(toastTimer);
+          t.classList.remove('in', 'has-undo');
+          try { opts.undo(); } catch (e) {}
+        };
+      }
+      toastTimer = setTimeout(function () { t.classList.remove('in', 'has-undo'); }, opts.ms || 5000);
+    } else {
+      t.classList.remove('has-undo');
+      t.textContent = msg;
+      t.classList.add('in');
+      toastTimer = setTimeout(function () { t.classList.remove('in'); }, (opts && opts.ms) || 1900);
+    }
   }
 
   /* ---------- 弹窗 ---------- */
@@ -1031,30 +1271,245 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   function totalQuestions() {
     return DB.banks.reduce(function (a, b) { return a + (b.questions ? b.questions.length : 0); }, 0);
   }
-  function isWrongEntry(v) { return !!(v && !v.del && (Number(v.n) || 0) > 0); }
-  function recordWrongResult(bankId, qid, ok) {
+  function isWrongEntry(v) { return isActiveWrong(v); }
+  function isActiveWrong(v) {
+    return !!(v && !v.del && !v.resolved && (Number(v.wrongTotal) || Number(v.n) || 0) > 0);
+  }
+  function isResolvedWrong(v) {
+    return !!(v && !v.del && v.resolved && (Number(v.wrongTotal) || 0) > 0);
+  }
+  function isAnyWrong(v) {
+    return isActiveWrong(v) || isResolvedWrong(v);
+  }
+  function formatUserAns(q, val) {
+    if (!q || val == null || val === '') return '';
+    if (q.type === 'fill') return String(val).trim();
+    if (Array.isArray(val)) return val.slice().sort().join('');
+    return String(val).trim();
+  }
+  function recordWrongResult(bankId, qid, ok, ansText) {
     var key = bankId + '|' + qid;
-    var cur = DB.wrong[key];
+    var cur = normalizeWrongEntry(DB.wrong[key]);
     var now = Date.now();
+    var need = Number(DB.settings.masterStreak);
+    if (isNaN(need)) need = 2;
     if (!ok) {
-      var prevN = isWrongEntry(cur) ? (Number(cur.n) || 0) : 0;
-      DB.wrong[key] = { n: prevN + 1, t: now };
-    } else if (isWrongEntry(cur)) {
-      var nextN = (Number(cur.n) || 0) - 1;
-      if (nextN <= 0) DB.wrong[key] = { n: 0, t: now, del: true };
-      else DB.wrong[key] = { n: nextN, t: now };
+      var prevTotal = (cur && !cur.del) ? (Number(cur.wrongTotal) || 0) : 0;
+      DB.wrong[key] = {
+        n: prevTotal + 1,
+        wrongTotal: prevTotal + 1,
+        streak: 0,
+        lastWrongAns: String(ansText || ''),
+        lastWrongAt: now,
+        resolved: false,
+        t: now
+      };
+    } else if (cur && isActiveWrong(cur)) {
+      var nextStreak = (Number(cur.streak) || 0) + 1;
+      var nowResolved = need > 0 && nextStreak >= need;
+      DB.wrong[key] = {
+        n: nowResolved ? 0 : Math.max(1, cur.wrongTotal),
+        wrongTotal: cur.wrongTotal,
+        streak: nextStreak,
+        lastWrongAns: cur.lastWrongAns || '',
+        lastWrongAt: cur.lastWrongAt || cur.t || now,
+        resolved: nowResolved,
+        t: now
+      };
     }
   }
+  function recordQuestionAttempt(bankId, qid, ok, ansText) {
+    var key = bankId + '|' + qid;
+    var now = Date.now();
+    var prev = DB.progress[key];
+    DB.progress[key] = {
+      status: ok ? 'ok' : 'no',
+      lastAns: String(ansText || ''),
+      count: (prev ? (Number(prev.count) || 0) : 0) + 1,
+      okCount: (prev ? (Number(prev.okCount) || 0) : 0) + (ok ? 1 : 0),
+      t: now
+    };
+    var dk = dayKey(now);
+    var d = DB.daily[dk] || { n: 0, ok: 0, t: 0 };
+    DB.daily[dk] = { n: (Number(d.n) || 0) + 1, ok: (Number(d.ok) || 0) + (ok ? 1 : 0), t: now };
+    pruneDaily();
+    recordWrongResult(bankId, qid, ok, ansText);
+  }
   function wrongCount(bankId) {
+    var b = getBank(bankId);
+    if (!b || !Array.isArray(b.questions)) return 0;
     var n = 0;
-    Object.keys(DB.wrong).forEach(function (k) {
-      if (k.indexOf(bankId + '|') === 0 && isWrongEntry(DB.wrong[k])) n++;
-    });
+    for (var i = 0; i < b.questions.length; i++) {
+      if (isActiveWrong(DB.wrong[bankId + '|' + b.questions[i].id])) n++;
+    }
     return n;
+  }
+  function resolvedWrongCount(bankId) {
+    var b = getBank(bankId);
+    if (!b || !Array.isArray(b.questions)) return 0;
+    var n = 0;
+    for (var i = 0; i < b.questions.length; i++) {
+      if (isResolvedWrong(DB.wrong[bankId + '|' + b.questions[i].id])) n++;
+    }
+    return n;
+  }
+  function totalActiveWrong() {
+    var n = 0;
+    DB.banks.forEach(function (b) { n += wrongCount(b.id); });
+    return n;
+  }
+  function totalResolvedWrong() {
+    var n = 0;
+    DB.banks.forEach(function (b) { n += resolvedWrongCount(b.id); });
+    return n;
+  }
+  function isFav(bankId, qid) {
+    var v = DB.favs[bankId + '|' + qid];
+    return !!(v && v.on);
+  }
+  function toggleFav(bankId, qid) {
+    var key = bankId + '|' + qid;
+    var next = !isFav(bankId, qid);
+    DB.favs[key] = { on: next, t: Date.now() };
+    return next;
+  }
+  function favCount(bankId) {
+    var b = getBank(bankId);
+    if (!b || !Array.isArray(b.questions)) return 0;
+    var n = 0;
+    for (var i = 0; i < b.questions.length; i++) {
+      if (isFav(bankId, b.questions[i].id)) n++;
+    }
+    return n;
+  }
+  function getNote(bankId, qid) {
+    var v = DB.notes[bankId + '|' + qid];
+    return (v && v.text) ? String(v.text) : '';
+  }
+  function setNote(bankId, qid, text) {
+    var key = bankId + '|' + qid;
+    DB.notes[key] = { text: String(text || '').trim(), t: Date.now() };
+  }
+  function openNoteModal(bankId, qid) {
+    var cur = getNote(bankId, qid);
+    return modal({
+      title: cur ? '编辑个人笔记' : '添加个人笔记',
+      desc: '记下错因、口诀或易混淆点（留空保存即清除）',
+      fields: [{ name: 'note', label: '笔记内容', multiline: true, value: cur, placeholder: '例如：注意“行政处罚”不含“记过”！' }],
+      okText: '保存'
+    }).then(function (r) {
+      if (!r) return false;
+      setNote(bankId, qid, r.note || '');
+      save(true);
+      render();
+      toast(String(r.note || '').trim() ? '笔记已保存' : '笔记已清除');
+      return true;
+    });
+  }
+  function sessionAnsweredCount(s) {
+    if (!s || !s.answers) return 0;
+    var n = 0;
+    for (var i = 0; i < (s.ids ? s.ids.length : 0); i++) {
+      if (hasAnswer(s, s.ids[i])) n++;
+    }
+    return n;
+  }
+  function getBankSession(bankId) {
+    var s = DB.sessions && DB.sessions[bankId];
+    if (!s || s.finished) return null;
+    var bank = getBank(bankId);
+    if (!bank || !Array.isArray(bank.questions) || !bank.questions.length) return null;
+    var validMap = {};
+    bank.questions.forEach(function (q) { validMap[q.id] = 1; });
+    var rawIds = Array.isArray(s.ids) ? s.ids : [];
+    var filtered = rawIds.filter(function (id) { return !!validMap[id]; });
+    if (!filtered.length) {
+      delete DB.sessions[bankId];
+      return null;
+    }
+    if (filtered.length !== rawIds.length) {
+      s.ids = filtered;
+      if (s.idx >= filtered.length) s.idx = filtered.length - 1;
+    }
+    if (s.idx < 0 || isNaN(s.idx)) s.idx = 0;
+    if (s.idx >= s.ids.length) s.idx = s.ids.length - 1;
+    return s;
+  }
+  function currentSession() {
+    if (!DB.activeBankId) return null;
+    return getBankSession(DB.activeBankId);
+  }
+  function unfinishedSessions() {
+    var list = [];
+    Object.keys(DB.sessions || {}).forEach(function (bid) {
+      var s = getBankSession(bid);
+      if (s) list.push({ bank: getBank(bid), session: s });
+    });
+    list.sort(function (a, b) {
+      var ta = Number(a.session.updatedAt) || Number(a.session.startedAt) || 0;
+      var tb = Number(b.session.updatedAt) || Number(b.session.startedAt) || 0;
+      return tb - ta;
+    });
+    return list;
+  }
+  function bankStats(bank) {
+    var qs = (bank && Array.isArray(bank.questions)) ? bank.questions : [];
+    var total = qs.length;
+    var seen = 0, mastered = 0, activeWrong = 0, resolvedWrong = 0, favs = 0;
+    for (var i = 0; i < total; i++) {
+      var key = bank.id + '|' + qs[i].id;
+      var p = DB.progress[key];
+      if (p && p.count > 0) {
+        seen++;
+        if (p.status === 'ok') mastered++;
+      }
+      var w = DB.wrong[key];
+      if (isActiveWrong(w)) activeWrong++;
+      else if (isResolvedWrong(w)) resolvedWrong++;
+      if (isFav(bank.id, qs[i].id)) favs++;
+    }
+    return {
+      total: total,
+      seen: seen,
+      mastered: mastered,
+      unseen: Math.max(0, total - seen),
+      activeWrong: activeWrong,
+      resolvedWrong: resolvedWrong,
+      favs: favs,
+      session: bank ? getBankSession(bank.id) : null,
+      pctSeen: total ? Math.round((seen / total) * 100) : 0,
+      pctMastered: total ? Math.round((mastered / total) * 100) : 0
+    };
+  }
+  function todayStats() {
+    var d = DB.daily[dayKey()] || {};
+    return { n: Number(d.n) || 0, ok: Number(d.ok) || 0 };
+  }
+  function studyStreak() {
+    var streak = 0;
+    var now = new Date();
+    var cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (!((DB.daily[dayKey(cursor.getTime())] || {}).n > 0)) {
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    for (var i = 0; i < 366; i++) {
+      var k = dayKey(cursor.getTime());
+      if ((DB.daily[k] || {}).n > 0) {
+        streak++;
+        cursor.setDate(cursor.getDate() - 1);
+      } else break;
+    }
+    return streak;
   }
   function overallAccuracy() {
     var t = 0, c = 0;
-    DB.history.forEach(function (h) { t += h.total; c += h.correct; });
+    Object.keys(DB.daily || {}).forEach(function (k) {
+      var d = DB.daily[k];
+      if (d) { t += Number(d.n) || 0; c += Number(d.ok) || 0; }
+    });
+    if (!t) {
+      DB.history.forEach(function (h) { t += h.total; c += h.correct; });
+    }
     return t ? Math.round((c / t) * 100) : null;
   }
   function findQ(bank, qid) {
@@ -1076,24 +1531,41 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     return arr;
   }
   function startSession(bank, opts) {
-    var pool = bank.questions;
-    if (opts.onlyWrong) {
-      pool = pool.filter(function (q) { return isWrongEntry(DB.wrong[bank.id + '|' + q.id]); });
-    } else if (Array.isArray(opts.onlyIds) && opts.onlyIds.length) {
-      var idSet = {};
-      opts.onlyIds.forEach(function (id) { idSet[id] = true; });
-      pool = pool.filter(function (q) { return !!idSet[q.id]; });
+    opts = opts || {};
+    var pool = bank.questions || [];
+    var scope = opts.scope || (opts.onlyWrong ? 'wrong' : 'all');
+    if (Array.isArray(opts.onlyIds) && opts.onlyIds.length) {
+      if (opts.preserveOrder) {
+        var qMap = {};
+        pool.forEach(function (q) { qMap[q.id] = q; });
+        pool = opts.onlyIds.map(function (id) { return qMap[id]; }).filter(Boolean);
+      } else {
+        var idSet = {};
+        opts.onlyIds.forEach(function (id) { idSet[id] = true; });
+        pool = pool.filter(function (q) { return !!idSet[q.id]; });
+      }
+    } else if (scope === 'unseen') {
+      pool = pool.filter(function (q) {
+        var p = DB.progress[bank.id + '|' + q.id];
+        return !(p && p.count > 0);
+      });
+    } else if (scope === 'wrong') {
+      pool = pool.filter(function (q) { return isActiveWrong(DB.wrong[bank.id + '|' + q.id]); });
+    } else if (scope === 'fav') {
+      pool = pool.filter(function (q) { return isFav(bank.id, q.id); });
     }
     if (!pool.length) { toast('没有可练习的题目'); return; }
-    bank.lastPracticedAt = Date.now();
-    bank.updatedAt = bank.updatedAt || Date.now();
-    var list = orderList(pool, opts.order);
+    var now = Date.now();
+    bank.lastPracticedAt = now;
+    bank.updatedAt = bank.updatedAt || now;
+    var list = opts.preserveOrder ? pool.slice() : orderList(pool, opts.order || 'sequence');
     clearAutoNext();
-    DB.session = {
+    var sess = {
       bankId: bank.id,
-      order: opts.order,
-      mode: opts.mode,
-      onlyWrong: !!opts.onlyWrong,
+      order: opts.order || 'sequence',
+      mode: opts.mode || 'practice',
+      scope: scope,
+      onlyWrong: scope === 'wrong',
       ids: list.map(function (q) { return q.id; }),
       idx: 0,
       answers: {},
@@ -1102,19 +1574,23 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       flags: {},
       hl: {},           // qid -> [highlighted substrings]
       qTimes: {},       // qid -> accumulated ms
-      qEnterAt: Date.now(),
-      startedAt: Date.now(),
-      t0: Date.now(),
+      qEnterAt: now,
+      startedAt: now,
+      updatedAt: now,
+      t0: now,
       elapsedMs: 0,
       limitMs: (opts.limitMin || 0) * 60000,
       finished: false
     };
-    if (opts.mode === 'recite') {
+    if (sess.mode === 'recite') {
       list.forEach(function (q) {
-        DB.session.judged[q.id] = true;
-        DB.session.answers[q.id] = q.type === 'multiple' ? normKeys(q.answer) : (q.type === 'fill' ? answerText(q) : normKeys(q.answer)[0]);
+        sess.judged[q.id] = true;
+        sess.answers[q.id] = q.type === 'multiple' ? normKeys(q.answer) : (q.type === 'fill' ? answerText(q) : normKeys(q.answer)[0]);
       });
     }
+    DB.sessions[bank.id] = sess;
+    DB.activeBankId = bank.id;
+    delete DB.deletedSessions[bank.id];
     save(true);
     startTick();
     go('practice');
@@ -1132,10 +1608,18 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     if (dt < 600000) s.qTimes[qid] = (s.qTimes[qid] || 0) + dt;
     s.qEnterAt = Date.now();
   }
-  function resumeSession() {
-    if (!DB.session) return;
-    DB.session.t0 = Date.now() - (DB.session.elapsedMs || 0);
-    DB.session.qEnterAt = Date.now();
+  function resumeSession(bankId) {
+    var targetId = bankId;
+    if (!targetId) {
+      var list = unfinishedSessions();
+      if (list.length) targetId = list[0].bank.id;
+    }
+    if (!targetId) { toast('没有进行中的练习'); return; }
+    var s = getBankSession(targetId);
+    if (!s) { toast('该题库没有未完成进度'); return; }
+    DB.activeBankId = targetId;
+    s.t0 = Date.now() - (s.elapsedMs || 0);
+    s.qEnterAt = Date.now();
     startTick();
     go('practice');
   }
@@ -1143,8 +1627,8 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   function startTick() {
     clearInterval(tickTimer);
     tickTimer = setInterval(function () {
-      if (route.name !== 'practice' || !DB.session || DB.session.finished) return;
-      var s = DB.session;
+      var s = currentSession();
+      if (route.name !== 'practice' || !s || s.finished) return;
       var ms = Date.now() - s.t0;
       s.elapsedMs = ms;
       var chip = document.getElementById('timerChip');
@@ -1250,6 +1734,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       case 'folder': html = viewFolder(); break;
       case 'import': html = viewImport(); break;
       case 'wrong': html = viewWrong(); break;
+      case 'wrong-bank': html = viewWrongBank(); break;
       case 'settings': html = viewSettings(); break;
       case 'practice': html = viewPractice(); break;
       case 'result': html = viewResult(); break;
@@ -1357,29 +1842,45 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   function viewHome() {
     var h = '';
     var acc = overallAccuracy();
+    var td = todayStats();
+    var streak = studyStreak();
+    var activeW = totalActiveWrong();
     var week = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][new Date().getDay()];
     h += '<div class="hero">' +
       '<div class="greet">' + todayStr() + ' · ' + week +
         (syncOn() ? ' · <span id="syncLabel">' + syncLabel() + '</span>' : '') + '</div>' +
       '<h1>今天，练几道？</h1>' +
+      '<div class="sub" style="margin-top:4px">' + DB.banks.length + ' 个题库 · ' + totalQuestions() + ' 道题</div>' +
       '</div>';
 
     h += '<div class="stat-row">' +
-      '<div class="stat"><b>' + DB.banks.length + '</b><span>个题库</span></div>' +
-      '<div class="stat"><b>' + totalQuestions() + '</b><span>道题</span></div>' +
+      '<div class="stat"><b>' + td.n + '</b><span>今日刷题</span></div>' +
+      '<div class="stat"><b>' + streak + '<i style="font-size:12px;font-weight:600;font-style:normal;color:var(--t2)">天</i></b><span>连续打卡</span></div>' +
       '<div class="stat"><b>' + (acc === null ? '—' : acc + '%') + '</b><span>总正确率</span></div>' +
+      '<div class="stat"><b style="color:' + (activeW ? 'var(--red)' : 'var(--text)') + '">' + activeW + '</b><span>待攻克错题</span></div>' +
       '</div>';
 
-    if (DB.session && !DB.session.finished) {
-      var sb = getBank(DB.session.bankId);
-      var s = DB.session;
-      h += '<div class="section" style="margin-top:16px">' +
-        '<button class="cont" data-act="resume">' +
-          '<div class="play">' + I.play + '</div>' +
-          '<div class="t"><b>' + esc(sb ? sb.name : '上次的练习') + '</b>' +
-          '<span>已答 ' + Object.keys(s.answers).length + ' / ' + s.ids.length + ' 题 · ' + (s.mode === 'exam' ? '考试' : s.mode === 'recite' ? '背题' : '练习') + '模式</span></div>' +
-          '<div style="opacity:.8">' + I.chev + '</div>' +
-        '</button></div>';
+    var activeList = unfinishedSessions();
+    if (activeList.length) {
+      var showLimit = route.params.showAllCont ? activeList.length : 4;
+      var shownCont = activeList.slice(0, showLimit);
+      h += '<div class="section" style="margin-top:18px"><div class="section-head"><h2>继续练习 (' + activeList.length + ')</h2>' +
+        (activeList.length > 4 && !route.params.showAllCont ? '<button class="more" data-act="show-all-cont">展开全部</button>' : '') +
+        '</div><div class="cont-list">' +
+        shownCont.map(function (it) {
+          var sb = it.bank, s = it.session;
+          var done = sessionAnsweredCount(s);
+          var total = s.ids.length;
+          var pct = total ? Math.round((done / total) * 100) : 0;
+          var modeTxt = s.mode === 'exam' ? '考试' : s.mode === 'recite' ? '背题' : '练习';
+          return '<button class="cont" data-act="resume-bank" data-id="' + sb.id + '">' +
+            '<div class="play">' + I.play + '</div>' +
+            '<div class="t"><b class="truncate">' + esc(sb.name) + '</b>' +
+            '<span>停在第 ' + (s.idx + 1) + ' / ' + total + ' 题 · 已答 ' + done + ' 题 · ' + modeTxt + '</span>' +
+            '<div class="mini-bar"><i style="width:' + pct + '%"></i></div></div>' +
+            '<div style="opacity:.8">' + I.chev + '</div>' +
+          '</button>';
+        }).join('') + '</div></div>';
     }
 
     if (!DB.banks.length) {
@@ -1413,12 +1914,19 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   }
 
   function bankRow(b) {
-    var n = b.questions ? b.questions.length : 0;
-    var w = wrongCount(b.id);
+    var st = bankStats(b);
+    var meta = '已做 ' + st.seen + '/' + st.total + ' 题';
+    if (st.mastered > 0) meta += ' · 掌握 ' + st.pctMastered + '%';
+    if (st.activeWrong > 0) meta += ' · 错题 ' + st.activeWrong;
+    var resumeBadge = st.session
+      ? '<span class="tag blue" style="flex:0 0 auto;font-size:11px">停在第 ' + (st.session.idx + 1) + ' 题</span>'
+      : '';
     return '<button class="item" data-act="open-bank" data-id="' + b.id + '">' +
       '<div class="ico">' + I.stack + '</div>' +
-      '<div class="grow"><div class="truncate" style="font-weight:550">' + esc(b.name) + '</div>' +
-      '<div class="meta">' + n + ' 题' + (w ? ' · 错题 ' + w : '') + '</div></div>' +
+      '<div class="grow"><div style="display:flex;align-items:center;gap:6px"><span class="truncate" style="font-weight:550;flex:1">' + esc(b.name) + '</span>' + resumeBadge + '</div>' +
+      '<div class="meta">' + meta + '</div>' +
+      (st.total ? '<div class="mini-bar' + (st.pctMastered === 100 ? ' ok' : '') + '"><i style="width:' + st.pctSeen + '%"></i></div>' : '') +
+      '</div>' +
       '<div class="chev">' + I.chev + '</div></button>';
   }
 
@@ -1503,13 +2011,22 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   function viewBank() {
     var b = getBank(route.params.id);
     if (!b) return '<div class="page"><div class="empty"><b>题库不存在</b></div></div>';
-    var n = b.questions.length;
-    var w = wrongCount(b.id);
+    var st = bankStats(b);
+    var n = st.total;
+    var w = st.activeWrong;
+    var hw = st.resolvedWrong;
     var fb = b.folderId ? getFolder(b.folderId) : null;
+    var subParts = [];
+    if (fb) subParts.push('文件夹「' + esc(fb.name) + '」');
+    subParts.push(n + ' 道题');
+    if (n) subParts.push('已做 ' + st.seen + '/' + n + ' (' + st.pctSeen + '%)');
+    if (w) subParts.push('待攻克错题 ' + w);
+    if (st.favs) subParts.push('收藏 ' + st.favs);
     var h = '<div class="topbar"><button class="back" data-act="tab" data-tab="banks">' + I.back + '<span>题库</span></button><div class="title truncate">' + esc(b.name) + '</div></div>';
     h += '<div class="page">';
     h += '<h1 class="large-title" style="font-size:27px;margin-top:14px">' + esc(b.name) + '</h1>' +
-      '<div class="sub">' + (fb ? '文件夹「' + esc(fb.name) + '」 · ' : '') + n + ' 道题' + (w ? ' · 错题 ' + w + ' 道' : '') + '</div>';
+      '<div class="sub">' + subParts.join(' · ') + '</div>' +
+      (n ? '<div class="mini-bar' + (st.pctMastered === 100 ? ' ok' : '') + '" style="max-width:420px;margin-top:10px;height:6px"><i style="width:' + st.pctSeen + '%"></i></div>' : '');
 
     h += '<div class="pwrap"><div class="qcol">';
 
@@ -1518,32 +2035,75 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
         '<b>题库是空的</b><p>去「导入」页粘贴题目内容</p>' +
         '<div style="margin-top:16px"><button class="btn primary" data-act="add-to-bank" data-id="' + b.id + '">添加题目</button></div></div></div>';
     } else {
-      h += '<div class="section" style="margin-top:20px"><div class="list">' +
-        '<button class="item" data-act="start-sheet" data-id="' + b.id + '"><div class="ico">' + I.play + '</div>' +
-          '<div class="grow"><div style="font-weight:600">开始练习</div><div class="meta">选择顺序、模式与限时</div></div><div class="chev">' + I.chev + '</div></button>' +
-        (w ? '<button class="item" data-act="start-wrong-bank" data-id="' + b.id + '"><div class="ico red">' + I.flag + '</div>' +
-          '<div class="grow"><div>只练错题</div><div class="meta">' + w + ' 道待复习</div></div><div class="chev">' + I.chev + '</div></button>' : '') +
-        '</div></div>';
+      var actionRows = '';
+      if (st.session) {
+        var sd = sessionAnsweredCount(st.session);
+        var modeTxt = st.session.mode === 'exam' ? '考试' : st.session.mode === 'recite' ? '背题' : '练习';
+        actionRows += '<div class="row-wrap">' +
+          '<button class="item" data-act="resume-bank" data-id="' + b.id + '">' +
+            '<div class="ico" style="background:var(--blue);color:#fff">' + I.play + '</div>' +
+            '<div class="grow"><div style="font-weight:600;color:var(--blue)">继续上次进度</div>' +
+            '<div class="meta">停在第 ' + (st.session.idx + 1) + ' / ' + st.session.ids.length + ' 题 · 已答 ' + sd + ' 题 · ' + modeTxt + '</div></div>' +
+          '</button>' +
+          '<button class="btn small ghost" data-act="reset-bank-session" data-id="' + b.id + '" style="color:var(--t2);flex:0 0 auto">重置</button>' +
+        '</div>';
+      }
+      actionRows += '<button class="item" data-act="start-sheet" data-id="' + b.id + '"><div class="ico">' + I.play + '</div>' +
+        '<div class="grow"><div style="font-weight:600">开始新练习</div><div class="meta">选择范围（全部/未做/错题/收藏）、顺序与模式</div></div><div class="chev">' + I.chev + '</div></button>';
+      if (w || hw) {
+        actionRows += '<button class="item" data-act="open-wrong-bank" data-id="' + b.id + '" data-from="bank"><div class="ico red">' + I.flag + '</div>' +
+          '<div class="grow"><div style="font-weight:550">本库错题本</div><div class="meta">' +
+            (w ? '待攻克 ' + w + ' 道' : '待攻克 0 道') +
+            (hw ? ' · 历史已攻克 ' + hw + ' 道' : '') +
+          '</div></div><div class="chev">' + I.chev + '</div></button>';
+      }
+      h += '<div class="section" style="margin-top:20px"><div class="list">' + actionRows + '</div></div>';
 
       var bq = (route.params.q || '').trim().toLowerCase();
+      var filter = route.params.filter || 'all';
       var showAll = !!route.params.showAll || !!bq;
       var matched = [];
       b.questions.forEach(function (q, i) {
-        if (!bq || (q.stem + ' ' + (q.analysis || '') + ' ' + (q.options || []).map(function (o) { return o.text; }).join(' ')).toLowerCase().indexOf(bq) >= 0) {
-          matched.push({ q: q, i: i });
+        var key = b.id + '|' + q.id;
+        var p = DB.progress[key];
+        var wi = DB.wrong[key];
+        var fav = isFav(b.id, q.id);
+        if (filter === 'unseen' && p && p.count > 0) return;
+        if (filter === 'active-wrong' && !isActiveWrong(wi)) return;
+        if (filter === 'resolved-wrong' && !isResolvedWrong(wi)) return;
+        if (filter === 'fav' && !fav) return;
+        if (!bq || (q.stem + ' ' + (q.analysis || '') + ' ' + getNote(b.id, q.id) + ' ' + (q.options || []).map(function (o) { return o.text; }).join(' ')).toLowerCase().indexOf(bq) >= 0) {
+          matched.push({ q: q, i: i, p: p, wi: wi, fav: fav, note: getNote(b.id, q.id) });
         }
       });
-      var cap = showAll ? 120 : 20;
+      var cap = showAll ? 150 : 25;
       var shown = matched.slice(0, cap);
+      var fChips = [
+        ['all', '全部 ' + n],
+        ['unseen', '未做 ' + st.unseen],
+        ['active-wrong', '待攻克 ' + w],
+        ['resolved-wrong', '已攻克 ' + hw],
+        ['fav', '收藏 ' + st.favs]
+      ];
       h += '<div class="section"><div class="section-head"><h2>题目列表 (' + matched.length + ')</h2>' +
         '<button class="more" data-act="add-to-bank" data-id="' + b.id + '">继续添加</button></div>' +
-        '<div class="searchbox"><input id="bankSearch" placeholder="搜索题干 / 选项 / 解析" value="' + esc(route.params.q || '') + '">' +
+        '<div class="filter-chips">' + fChips.map(function (c) {
+          return '<button class="fchip' + (filter === c[0] ? ' on' : '') + '" data-act="set-bank-filter" data-v="' + c[0] + '">' + c[1] + '</button>';
+        }).join('') + '</div>' +
+        '<div class="searchbox"><input id="bankSearch" placeholder="搜索题干 / 选项 / 解析 / 笔记" value="' + esc(route.params.q || '') + '">' +
         (bq ? '<button class="hl-btn" data-act="clear-bank-q">清除</button>' : '') + '</div>' +
         '<div class="list">' + (shown.length ? shown.map(function (m) {
           var q = m.q, i = m.i;
+          var tags = '<span class="tag">' + typeName(q.type) + '</span>';
+          if (isActiveWrong(m.wi)) tags += '<span class="tag red">错 ' + m.wi.wrongTotal + ' 次</span>';
+          else if (isResolvedWrong(m.wi)) tags += '<span class="tag green">已攻克·错' + m.wi.wrongTotal + '次</span>';
+          else if (m.p && m.p.count > 0) tags += '<span class="tag green">已做对</span>';
+          else tags += '<span class="tag">未做</span>';
+          if (m.fav) tags += '<span class="tag orange">★ 收藏</span>';
+          if (m.note) tags += '<span class="tag blue">笔记</span>';
           return '<button class="item" data-act="peek" data-i="' + i + '"><div class="grow">' +
             '<div class="truncate" style="font-size:14.5px">' + (i + 1) + '. ' + esc(q.stem) + '</div>' +
-            '<div class="meta">' + typeName(q.type) + ' · 答案 ' + esc(answerText(q)) + ' · 点击查看/编辑</div></div></button>';
+            '<div class="inline-tags">' + tags + '</div></div></button>';
         }).join('') : '<div class="item" style="justify-content:center;color:var(--t2);font-size:13px">没有匹配的题目</div>') +
         (matched.length > cap ? '<button class="item" data-act="bank-show-all" style="justify-content:center;color:var(--blue);font-size:14px;font-weight:550">展开全部（还有 ' + (matched.length - cap) + ' 道）</button>' : '') +
         '</div></div>';
@@ -1552,6 +2112,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     var bankManageItems =
       '<button class="item" data-act="move-bank" data-id="' + b.id + '"><div class="ico gray">' + I.move + '</div><div class="grow">' + (b.folderId ? '移动到其他文件夹' : '移动到文件夹') + '</div></button>' +
       '<button class="item" data-act="rename-bank" data-id="' + b.id + '"><div class="ico gray">' + I.edit + '</div><div class="grow">重命名</div></button>' +
+      '<button class="item" data-act="reset-bank-progress" data-id="' + b.id + '"><div class="ico orange">' + I.clock + '</div><div class="grow">重置本库做题进度</div></button>' +
       '<button class="item" data-act="export-bank" data-id="' + b.id + '"><div class="ico gray">' + I.share + '</div><div class="grow">导出题库文件</div></button>' +
       '<button class="item" data-act="delete-bank" data-id="' + b.id + '"><div class="ico red">' + I.trash + '</div><div class="grow" style="color:var(--red)">删除题库</div></button>';
 
@@ -1563,7 +2124,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       h += '<div class="section"><div class="section-head"><h2>管理</h2></div><div class="list">' + bankManageItems + '</div></div>';
     }
 
-    h += '<div class="footer-note">删除后不可恢复，建议先导出备份</div>';
+    h += '<div class="footer-note">重置做题进度只清除中断会话与已做状态，错题档案和收藏会保留</div>';
     h += '</div>';
     return h;
   }
@@ -1706,31 +2267,132 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     return h;
   }
 
-  /* ---------- 错题本 ---------- */
+  /* ---------- 错题本（全局总览 + 按题库明细） ---------- */
   function viewWrong() {
     var h = '<div class="topbar"><div class="title">错题</div></div>';
-    var total = 0;
+    var totalActive = 0;
+    var totalResolved = 0;
     var rows = DB.banks.map(function (b) {
-      var n = wrongCount(b.id);
-      total += n;
-      if (!n) return '';
-      return '<button class="item" data-act="start-wrong-bank" data-id="' + b.id + '">' +
-        '<div class="ico red">' + I.flag + '</div>' +
-        '<div class="grow"><div class="truncate" style="font-weight:550">' + esc(b.name) + '</div><div class="meta">' + n + ' 道待复习</div></div>' +
-        '<div class="chev">' + I.chev + '</div></button>';
+      var w = wrongCount(b.id);
+      var hw = resolvedWrongCount(b.id);
+      totalActive += w;
+      totalResolved += hw;
+      if (!w && !hw) return '';
+      return '<div class="row-wrap">' +
+        '<button class="item" data-act="open-wrong-bank" data-id="' + b.id + '" data-from="wrong">' +
+          '<div class="ico ' + (w ? 'red' : 'green') + '">' + I.flag + '</div>' +
+          '<div class="grow"><div class="truncate" style="font-weight:550">' + esc(b.name) + '</div>' +
+          '<div class="meta">' + (w ? '待攻克 ' + w + ' 道' : '已全部攻克') + (hw ? ' · 历史已攻克 ' + hw + ' 道' : '') + '</div></div>' +
+        '</button>' +
+        (w ? '<button class="btn small danger" data-act="start-wrong-bank" data-id="' + b.id + '" style="flex:0 0 auto">刷错题</button>' : '<span class="chev" style="padding-right:4px">' + I.chev + '</span>') +
+      '</div>';
     }).join('');
 
-    h += '<div class="page"><h1 class="large-title">错题本</h1><div class="sub">答错的题会自动收进来，连续答对可以移出</div>';
+    var need = Number(DB.settings.masterStreak);
+    if (isNaN(need)) need = 2;
+    var ruleTxt = need > 0 ? ('连续答对 ' + need + ' 次自动移入「已攻克」，历史记录保留') : '当前为仅手动移出模式';
+    h += '<div class="page"><h1 class="large-title">错题本</h1>' +
+      '<div class="sub">共待攻克 ' + totalActive + ' 道 · 历史已攻克 ' + totalResolved + ' 道（' + ruleTxt + '）</div>';
 
-    if (!total) {
+    if (!totalActive && !totalResolved) {
       h += '<div class="card" style="margin-top:22px"><div class="empty"><div class="ico">' + I.check + '</div>' +
-        '<b>没有错题</b><p>去练几道题吧，错了才需要复习</p></div></div>';
+        '<b>没有错题</b><p>只要实际作答做错，都会自动收进对应题库的错题档案</p></div></div>';
     } else {
       h += '<div class="section" style="margin-top:20px"><div class="list grid-list">' + rows + '</div></div>' +
         '<div class="section"><div class="list">' +
-        '<button class="item" data-act="export-cuoti"><div class="ico">' + I.share + '</div><div class="grow"><div>导出为错题本（cuoti）JSON</div><div class="meta">可直接导入考公错题本 PWA 做间隔二刷</div></div><div class="chev">' + I.chev + '</div></button>' +
+        '<button class="item" data-act="export-cuoti"><div class="ico">' + I.share + '</div><div class="grow"><div>导出全部待攻克错题（cuoti JSON）</div><div class="meta">可直接导入考公错题本 PWA 做间隔二刷</div></div><div class="chev">' + I.chev + '</div></button>' +
         '<button class="item" data-act="clear-wrong">' +
-        '<div class="ico gray">' + I.trash + '</div><div class="grow" style="color:var(--red)">清空错题本</div></button></div></div>';
+        '<div class="ico gray">' + I.trash + '</div><div class="grow" style="color:var(--red)">清空所有错题记录</div></button></div></div>';
+    }
+    h += '</div>';
+    return h;
+  }
+
+  function getSortedWrongItems(bank, resolvedMode, sortBy) {
+    var list = [];
+    (bank.questions || []).forEach(function (q) {
+      var w = DB.wrong[bank.id + '|' + q.id];
+      if (resolvedMode ? isResolvedWrong(w) : isActiveWrong(w)) {
+        list.push({ q: q, w: w });
+      }
+    });
+    list.sort(function (a, b) {
+      if (sortBy === 'recent') {
+        return (Number(b.w.lastWrongAt) || Number(b.w.t) || 0) - (Number(a.w.lastWrongAt) || Number(a.w.t) || 0);
+      }
+      var diff = (Number(b.w.wrongTotal) || 0) - (Number(a.w.wrongTotal) || 0);
+      if (diff !== 0) return diff;
+      return (Number(b.w.lastWrongAt) || Number(b.w.t) || 0) - (Number(a.w.lastWrongAt) || Number(a.w.t) || 0);
+    });
+    return list;
+  }
+
+  function viewWrongBank() {
+    var bank = getBank(route.params.id);
+    if (!bank) return '<div class="page"><div class="empty"><b>题库不存在</b></div></div>';
+    var from = route.params.from === 'bank' ? 'bank' : 'wrong';
+    var wtab = route.params.wtab === 'resolved' ? 'resolved' : 'active';
+    var wsort = route.params.wsort === 'recent' ? 'recent' : 'freq';
+    var activeCount = wrongCount(bank.id);
+    var resolvedCount = resolvedWrongCount(bank.id);
+    var items = getSortedWrongItems(bank, wtab === 'resolved', wsort);
+    var need = Number(DB.settings.masterStreak);
+    if (isNaN(need)) need = 2;
+
+    var backBtn = from === 'bank'
+      ? '<button class="back" data-act="open-bank" data-id="' + bank.id + '">' + I.back + '<span>题库</span></button>'
+      : '<button class="back" data-act="tab" data-tab="wrong">' + I.back + '<span>错题</span></button>';
+
+    var h = '<div class="topbar">' + backBtn + '<div class="title truncate">' + esc(bank.name) + ' · 错题</div></div>';
+    h += '<div class="page"><h1 class="large-title" style="font-size:26px;margin-top:14px">' + esc(bank.name) + '</h1>' +
+      '<div class="sub">待攻克 ' + activeCount + ' 道 · 历史已攻克 ' + resolvedCount + ' 道</div>';
+
+    h += '<div class="seg lg" style="margin-top:16px">' +
+      '<button data-act="set-wtab" data-v="active" aria-selected="' + (wtab === 'active') + '">待攻克 (' + activeCount + ')</button>' +
+      '<button data-act="set-wtab" data-v="resolved" aria-selected="' + (wtab === 'resolved') + '">历史已攻克 (' + resolvedCount + ')</button>' +
+      '</div>';
+
+    h += '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px">' +
+      '<div class="filter-chips" style="padding:0">' +
+        '<button class="fchip' + (wsort === 'freq' ? ' on' : '') + '" data-act="set-wsort" data-v="freq">高频错题优先</button>' +
+        '<button class="fchip' + (wsort === 'recent' ? ' on' : '') + '" data-act="set-wsort" data-v="recent">最近出错优先</button>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+        (wtab === 'active' && activeCount ? '<button class="btn small primary" data-act="start-wrong-sorted" data-id="' + bank.id + '">按当前顺序刷 (' + activeCount + ')</button>' : '') +
+        ((activeCount || resolvedCount) ? '<button class="btn small" data-act="export-bank-cuoti" data-id="' + bank.id + '" data-tab="' + wtab + '">导出 cuoti</button>' : '') +
+      '</div></div>';
+
+    if (!items.length) {
+      h += '<div class="card" style="margin-top:16px"><div class="empty"><div class="ico">' + I.check + '</div>' +
+        '<b>' + (wtab === 'active' ? '待攻克已清空' : '还没有已攻克错题') + '</b>' +
+        '<p>' + (wtab === 'active' ? '这个题库目前没有需要攻克的错题了' : '答错后再连续答对达标，会自动归档到这里保留历史') + '</p></div></div>';
+    } else {
+      h += '<div style="margin-top:14px">' + items.map(function (it) {
+        var q = it.q, w = it.w;
+        var note = getNote(bank.id, q.id);
+        var streakTxt = (!w.resolved && need > 0) ? ('连对 ' + (w.streak || 0) + '/' + need) : '';
+        return '<div class="wrong-card">' +
+          '<div class="wc-head">' +
+            '<span class="tag">' + typeName(q.type) + '</span>' +
+            '<span class="tag ' + (w.resolved ? 'green' : 'red') + '">错 ' + w.wrongTotal + ' 次</span>' +
+            (streakTxt ? '<span class="tag blue">' + streakTxt + '</span>' : '') +
+            '<span style="margin-left:auto">' + (w.lastWrongAt ? timeAgo(w.lastWrongAt) : '') + '</span>' +
+          '</div>' +
+          '<div class="wc-stem">' + esc(q.stem) + '</div>' +
+          '<div class="wc-ans">' +
+            '<span>上次误选 <s>' + (w.lastWrongAns ? esc(w.lastWrongAns) : '—') + '</s></span>' +
+            '<span>正确答案 <b>' + esc(answerText(q)) + '</b></span>' +
+          '</div>' +
+          (q.analysis ? '<div class="wc-ana">' + esc(q.analysis) + '</div>' : '') +
+          (note ? '<div class="note-box"><div class="nh"><span>我的笔记</span><button class="hl-btn" data-act="edit-note" data-bid="' + bank.id + '" data-qid="' + q.id + '">编辑</button></div><div class="nb">' + esc(note) + '</div></div>' : '') +
+          '<div class="wc-acts">' +
+            '<button class="btn small" data-act="toggle-wrong-resolved" data-bid="' + bank.id + '" data-qid="' + q.id + '">' + (w.resolved ? '移回待攻克' : '标为已攻克') + '</button>' +
+            (!note ? '<button class="btn small" data-act="edit-note" data-bid="' + bank.id + '" data-qid="' + q.id + '">写笔记</button>' : '') +
+            '<button class="btn small" data-act="export-one-cuoti" data-bid="' + bank.id + '" data-qid="' + q.id + '">导出 cuoti</button>' +
+            '<button class="btn small danger" data-act="delete-wrong-one" data-bid="' + bank.id + '" data-qid="' + q.id + '" style="margin-left:auto">删除</button>' +
+          '</div>' +
+        '</div>';
+      }).join('') + '</div>';
     }
     h += '</div>';
     return h;
@@ -1758,12 +2420,20 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
         '</div></div>' +
       '</div></div>';
 
+    var msNeed = Number(DB.settings.masterStreak);
+    if (isNaN(msNeed)) msNeed = 2;
     h += '<div class="section"><div class="section-head"><h2>答题</h2></div><div class="list">' +
       '<button class="setting" data-act="toggle-auto" style="width:100%;text-align:left">' +
         '<div class="label">答对自动下一题</div><div class="sw ' + (s.autoNext ? 'on' : '') + '"></div></button>' +
       '<button class="setting" data-act="toggle-haptic" style="width:100%;text-align:left">' +
         '<div class="label">震动反馈</div><div class="sw ' + (s.haptic ? 'on' : '') + '"></div></button>' +
-      '</div></div>';
+      '<div class="setting"><div class="label">错题自动移出</div>' +
+        '<div class="seg" style="width:206px">' +
+          [[1, '1次'], [2, '2次'], [3, '3次'], [0, '手动']].map(function (p) {
+            return '<button data-act="set-master-streak" data-v="' + p[0] + '" aria-selected="' + (msNeed === p[0]) + '">' + p[1] + '</button>';
+          }).join('') +
+        '</div></div>' +
+      '</div><div class="hint">连续答对指定次数后，错题会从「待攻克」移入「历史已攻克」并永久保留记录。</div></div>';
 
     h += '<div class="section"><div class="section-head"><h2>双端同步</h2></div><div class="list">' +
       '<button class="setting" data-act="toggle-sync" style="width:100%;text-align:left">' +
@@ -1794,14 +2464,14 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       '<div class="grow"><div>安装到桌面</div><div class="meta">iPhone / Windows 都能当 App 用</div></div><div class="chev">' + I.chev + '</div></button>' +
       '</div></div>';
 
-    h += '<div class="footer-note">答题 v2.0 · 离线 PWA 应用<br>本机存储 + 云端同步（仅你自己的空间码可见）</div>';
+    h += '<div class="footer-note">答题 v3.0 · 离线 PWA 应用<br>本机存储 + 云端同步（仅你自己的空间码可见）</div>';
     h += '</div>';
     return h;
   }
 
   /* ---------- 答题 ---------- */
   function viewPractice() {
-    var s = DB.session;
+    var s = currentSession();
     if (!s) { setTimeout(function () { go('home'); }, 0); return ''; }
     var bank = getBank(s.bankId);
     if (!bank) { setTimeout(function () { go('home'); }, 0); return ''; }
@@ -1812,6 +2482,12 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     var answered = s.answers[qid];
     var judged = !!s.judged[qid];
     var pct = ((s.idx + 1) / s.ids.length) * 100;
+    var wInfo = DB.wrong[bank.id + '|' + qid];
+    var hasWrongHist = !!(wInfo && !wInfo.del && (Number(wInfo.wrongTotal) || 0) > 0);
+    var favOn = isFav(bank.id, qid);
+    var qNote = getNote(bank.id, qid);
+    var needStreak = Number(DB.settings.masterStreak);
+    if (isNaN(needStreak)) needStreak = 2;
     var h = '<div class="pwrap"><div class="qcol">';
 
     h += '<div class="quizbar">' +
@@ -1820,12 +2496,14 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
         '<div class="grow"><div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
         '<div class="chip" id="timerChip">' + I.clock + '<span>' + (s.limitMs ? fmtClock(s.limitMs - s.elapsedMs) : fmtClock(s.elapsedMs)) + '</span></div>' +
       '</div>' +
-      '<div style="display:flex;align-items:center;justify-content:space-between">' +
-        '<div class="qhead" style="margin:0">第 ' + (s.idx + 1) + ' / ' + s.ids.length + ' 题' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+        '<div class="qhead" style="margin:0;flex-wrap:wrap">第 ' + (s.idx + 1) + ' / ' + s.ids.length + ' 题' +
           '<span class="tag">' + typeName(q.type) + '</span>' +
-          (s.mode === 'exam' ? '<span class="tag blue">考试</span>' : s.mode === 'recite' ? '<span class="tag" style="background:var(--green-soft);color:var(--green)">背题</span>' : '') +
+          (s.mode === 'exam' ? '<span class="tag blue">考试</span>' : s.mode === 'recite' ? '<span class="tag green">背题</span>' : '') +
+          (hasWrongHist ? '<span class="tag ' + (wInfo.resolved ? 'green' : 'red') + '">曾错 ' + wInfo.wrongTotal + ' 次' + (wInfo.resolved ? '·已攻克' : '') + '</span>' : '') +
         '</div>' +
         '<div style="display:flex;gap:8px;align-items:center">' +
+          '<button class="iconbtn favbtn' + (favOn ? ' on' : '') + '" data-act="toggle-fav" data-bid="' + bank.id + '" data-qid="' + qid + '" aria-label="收藏">' + (favOn ? I.starFill : I.star) + '</button>' +
           '<button class="iconbtn flagbtn' + (s.flags[qid] ? ' on' : '') + '" data-act="toggle-flag" data-qid="' + qid + '" aria-label="标记">' + I.flag + '</button>' +
           (wide() ? '' : '<button class="chip soft" data-act="open-card" style="height:34px;gap:6px;padding:0 12px">' +
             '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.4" y="3.4" width="7.2" height="7.2" rx="1.8"/><rect x="13.4" y="3.4" width="7.2" height="7.2" rx="1.8"/><rect x="3.4" y="13.4" width="7.2" height="7.2" rx="1.8"/><rect x="13.4" y="13.4" width="7.2" height="7.2" rx="1.8"/></svg>' +
@@ -1872,13 +2550,28 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       var mineText = q.type === 'fill'
         ? String(answered || '').trim()
         : (Array.isArray(answered) ? answered.slice().sort().join('') : String(answered == null ? '' : answered));
+      var wMetaLine = '';
+      if (hasWrongHist) {
+        var bits = ['累计错 ' + wInfo.wrongTotal + ' 次'];
+        if (wInfo.lastWrongAns) bits.push('上次误选：' + wInfo.lastWrongAns);
+        if (!wInfo.resolved && needStreak > 0) bits.push('连对 ' + (wInfo.streak || 0) + '/' + needStreak);
+        else if (wInfo.resolved) bits.push('已攻克');
+        wMetaLine = '<div style="font-size:12.5px;color:var(--t2);margin-top:4px">' + esc(bits.join(' · ')) + '</div>';
+      }
+      var noteHtml = qNote
+        ? '<div class="note-box"><div class="nh"><span style="display:inline-flex;align-items:center;gap:4px">' + I.note + '个人笔记</span>' +
+          '<button class="hl-btn" data-act="edit-note" data-bid="' + bank.id + '" data-qid="' + qid + '">编辑笔记</button></div>' +
+          '<div class="nb">' + esc(qNote) + '</div></div>'
+        : '<div style="margin-top:10px"><button class="hl-btn" data-act="edit-note" data-bid="' + bank.id + '" data-qid="' + qid + '">' + I.note + ' 添加个人笔记</button></div>';
       h += '<div class="explain ' + (ok ? 'ok' : 'no') + '">' +
         '<div class="eh">' + (s.mode === 'recite' ? I.check + '<span>背题模式</span>' : ok ? I.check + '<span>回答正确</span>' : I.x + '<span>回答错误</span>') + '</div>' +
         (ok
           ? '<div class="answer-line">正确答案：' + esc(answerText(q)) + '</div>'
           : '<div class="answer-line">正确答案：' + esc(answerText(q)) + '</div>' +
             '<div class="answer-line" style="color:var(--red)">你的答案：' + esc(mineText || '未作答') + '</div>') +
+        wMetaLine +
         (q.analysis ? '<div class="body">' + esc(q.analysis) + '</div>' : '<div class="body" style="color:var(--t3)">这道题没有解析</div>') +
+        noteHtml +
       '</div>';
     }
 
@@ -2010,7 +2703,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
         r.items.map(function (it, i) {
           return '<div class="rev-item" style="position:relative">' +
             '<div class="rev-q">' + (i + 1) + '. ' + esc(it.stem) + paceBadgeHTML(it.ms) + '</div>' +
-            '<div class="rev-a"><span>你的答案 <s>' + (it.mine ? esc(it.mine) : '未答') + '</s></span>' +
+            '<div class="rev-a"><span>你的答案 <s>' + (it.mine ? esc(it.mine) : (it.skipped ? '跳过未答（不计入错题）' : '未答')) + '</s></span>' +
             '<span>正确答案 <b>' + esc(it.answer) + '</b></span></div>' +
             (it.analysis ? '<div style="font-size:12.5px;color:var(--t2);margin-top:6px;line-height:1.55">' + esc(it.analysis) + '</div>' : '') +
           '</div>';
@@ -2026,14 +2719,23 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
 
   /* ---------- 交卷 ---------- */
   function finishSession(auto) {
-    var s = DB.session;
+    var s = currentSession();
     if (!s) return;
     clearAutoNext();
     flushQTime(s);
     var bank = getBank(s.bankId);
-    if (!bank) { DB.session = null; save(true); go('home'); return; }
+    if (!bank) {
+      if (DB.activeBankId) delete DB.sessions[DB.activeBankId];
+      DB.activeBankId = null;
+      save(true);
+      go('home');
+      return;
+    }
+    var now = Date.now();
     if (s.mode === 'recite') {
-      DB.session = null;
+      delete DB.sessions[bank.id];
+      DB.deletedSessions[bank.id] = now;
+      DB.activeBankId = null;
       save(true);
       stopTick();
       toast('背题完成');
@@ -2049,23 +2751,25 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       var q = findQ(bank, qid);
       if (!q) return;
       var val = s.answers[qid];
-      var ok = isCorrect(q, val);
+      var answered = hasAnswer(s, qid);
+      var ok = answered && isCorrect(q, val);
       var qMs = (s.qTimes && s.qTimes[qid]) || 0;
       if (ok) correct++;
-      else wrongIds.push(qid);
+      else if (answered) wrongIds.push(qid);
       if (qMs > 60000) slowIds.push(qid);
-      // 练习模式已在 confirm 实时更新错题本；此处仅补记未实时判定（如考试模式/跳过未确认）的题
-      if (s.mode === 'exam' || !s.judged[qid]) {
-        recordWrongResult(bank.id, qid, ok);
+      /* 仅当实际作答时才写入做题状态、打卡与错题档案；跳过/留空不记为错题 */
+      if (answered && (s.mode === 'exam' || !s.judged[qid])) {
+        recordQuestionAttempt(bank.id, qid, ok, formatUserAns(q, val));
       }
       items.push({
         qid: qid,
         stem: q.stem,
-        mine: val == null || val === '' ? '' : (q.type === 'fill' ? String(val) : (Array.isArray(val) ? val.slice().sort().join('') : String(val))),
+        mine: answered ? formatUserAns(q, val) : '',
         answer: answerText(q),
         analysis: ok ? '' : (q.analysis || ''),
         ms: qMs,
-        ok: ok
+        ok: ok,
+        skipped: !answered
       });
     });
 
@@ -2081,9 +2785,11 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     };
 
     try { sessionStorage.setItem('quiz.lastResult', JSON.stringify(result)); } catch (e) {}
-    DB.history.push({ bankId: bank.id, at: Date.now(), total: s.ids.length, correct: correct, ms: result.ms, mode: s.mode });
+    DB.history.push({ bankId: bank.id, at: now, total: s.ids.length, correct: correct, ms: result.ms, mode: s.mode });
     if (DB.history.length > 60) DB.history = DB.history.slice(-60);
-    DB.session = null;
+    delete DB.sessions[bank.id];
+    DB.deletedSessions[bank.id] = now;
+    DB.activeBankId = null;
     save(true);
     stopTick();
     go('result', { result: result });
@@ -2623,6 +3329,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   function restoreBanks(txt, fname) {
     var obj = tryJSON(txt);
     if (!obj) { toast('文件格式不对'); return; }
+    var isFullBackup = !Array.isArray(obj) && obj.app === 'quiz' && Array.isArray(obj.banks);
     var groups = [];
     if (Array.isArray(obj)) {
       var first = obj[0];
@@ -2639,24 +3346,86 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       obj.folders.forEach(function (f) {
         if (!f || !f.id || !f.name) return;
         if (getFolder(f.id)) { folderMap[f.id] = f.id; return; }
-        var nf = { id: f.id, name: String(f.name), createdAt: f.createdAt || Date.now(), updatedAt: Date.now() };
+        var nf = { id: f.id, name: String(f.name), createdAt: f.createdAt || Date.now(), updatedAt: f.updatedAt || Date.now() };
         DB.folders.unshift(nf);
         delete DB.deletedFolders[nf.id];
         folderMap[f.id] = nf.id;
       });
     }
     var count = 0;
+    var bankMap = {};
+    DB.banks.forEach(function (b) { bankMap[b.id] = b; });
     groups.forEach(function (g) {
       if (!g) return;
-      var qs = (g.questions || []).map(normalizeQuestion).filter(Boolean);
-      if (!qs.length) return;
-      var bank = { id: uid(), name: g.name || String(fname || '').replace(/\.json$/i, '') || defaultBankName(), createdAt: Date.now(), updatedAt: Date.now(), questions: qs };
-      if (g.folderId && folderMap[g.folderId]) bank.folderId = folderMap[g.folderId];
-      DB.banks.unshift(bank);
+      var preserveIds = isFullBackup && !!g.id;
+      var qs = (g.questions || []).map(function (item) {
+        var nq = normalizeQuestion(item);
+        if (nq && preserveIds && item && item.id) nq.id = String(item.id);
+        return nq;
+      }).filter(Boolean);
+      if (!qs.length && !preserveIds) return;
+      if (preserveIds && bankMap[g.id]) {
+        var exist = bankMap[g.id];
+        if ((Number(g.updatedAt) || 0) >= (Number(exist.updatedAt) || 0)) {
+          exist.name = g.name || exist.name;
+          exist.questions = qs;
+          exist.updatedAt = Number(g.updatedAt) || Date.now();
+          if (g.folderId && folderMap[g.folderId]) exist.folderId = folderMap[g.folderId];
+          if (g.lastPracticedAt) exist.lastPracticedAt = Math.max(Number(exist.lastPracticedAt) || 0, Number(g.lastPracticedAt) || 0);
+        }
+        delete DB.deleted[g.id];
+      } else {
+        var bid = preserveIds ? String(g.id) : uid();
+        var bank = {
+          id: bid,
+          name: g.name || String(fname || '').replace(/\.json$/i, '') || defaultBankName(),
+          createdAt: Number(g.createdAt) || Date.now(),
+          updatedAt: Number(g.updatedAt) || Date.now(),
+          questions: qs
+        };
+        if (g.lastPracticedAt) bank.lastPracticedAt = Number(g.lastPracticedAt) || 0;
+        if (g.folderId && folderMap[g.folderId]) bank.folderId = folderMap[g.folderId];
+        DB.banks.unshift(bank);
+        bankMap[bid] = bank;
+        delete DB.deleted[bid];
+      }
       count += qs.length;
     });
+    if (isFullBackup) {
+      /* 显式导入完整备份时，若备份里包含某题库的未完成会话，则清除本机清空/重置留下的旧墓碑 */
+      if (obj.sessions && typeof obj.sessions === 'object') {
+        var bakDelS = (obj.deletedSessions && typeof obj.deletedSessions === 'object') ? obj.deletedSessions : {};
+        Object.keys(obj.sessions).forEach(function (bid) {
+          var bs = obj.sessions[bid];
+          if (!bs || bs.finished) return;
+          var bst = Number(bs.updatedAt) || Number(bs.startedAt) || 0;
+          if ((Number(bakDelS[bid]) || 0) < bst) delete DB.deletedSessions[bid];
+        });
+      }
+      mergeRemote({
+        banks: [],
+        folders: [],
+        deleted: {},
+        deletedFolders: {},
+        wrong: obj.wrong || {},
+        progress: obj.progress || {},
+        sessions: obj.sessions || {},
+        deletedSessions: obj.deletedSessions || {},
+        favs: obj.favs || {},
+        notes: obj.notes || {},
+        daily: obj.daily || {},
+        history: Array.isArray(obj.history) ? obj.history : []
+      });
+      if (obj.settings && typeof obj.settings === 'object') {
+        ['theme', 'size', 'haptic', 'autoNext', 'masterStreak'].forEach(function (k) {
+          if (obj.settings[k] !== undefined) DB.settings[k] = obj.settings[k];
+        });
+        applyTheme();
+        applySize();
+      }
+    }
     save(true);
-    toast(count ? '已导入 ' + count + ' 道题' : '没找到题目');
+    toast(count ? (isFullBackup ? '已无损恢复 ' + count + ' 道题及进度/错题' : '已导入 ' + count + ' 道题') : '没找到题目');
     render();
   }
 
@@ -2843,6 +3612,148 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   };
 
   handlers['resume'] = function () { resumeSession(); };
+  handlers['resume-bank'] = function (el) { resumeSession(el.dataset.id); };
+  handlers['show-all-cont'] = function () { route.params.showAllCont = true; render(); };
+  handlers['set-bank-filter'] = function (el) { route.params.filter = el.dataset.v || 'all'; route.params.showAll = false; render(); };
+  handlers['open-wrong-bank'] = function (el) {
+    go('wrong-bank', { id: el.dataset.id, from: el.dataset.from || 'wrong', wtab: 'active', wsort: 'freq' });
+  };
+  handlers['set-wtab'] = function (el) { route.params.wtab = el.dataset.v === 'resolved' ? 'resolved' : 'active'; render(); };
+  handlers['set-wsort'] = function (el) { route.params.wsort = el.dataset.v === 'recent' ? 'recent' : 'freq'; render(); };
+  handlers['start-wrong-sorted'] = function (el) {
+    var bank = getBank(el.dataset.id);
+    if (!bank) return;
+    var items = getSortedWrongItems(bank, false, route.params.wsort || 'freq');
+    if (!items.length) { toast('没有待攻克错题'); return; }
+    startSession(bank, { mode: 'practice', scope: 'wrong', onlyIds: items.map(function (it) { return it.q.id; }), preserveOrder: true });
+  };
+  handlers['toggle-wrong-resolved'] = function (el) {
+    var bid = el.dataset.bid, qid = el.dataset.qid;
+    var key = bid + '|' + qid;
+    var cur = normalizeWrongEntry(DB.wrong[key]);
+    if (!cur || cur.del) return;
+    var nextRes = !cur.resolved;
+    cur.resolved = nextRes;
+    cur.n = nextRes ? 0 : Math.max(1, cur.wrongTotal || 1);
+    if (!nextRes) cur.streak = 0;
+    cur.t = Date.now();
+    DB.wrong[key] = cur;
+    save(true);
+    render();
+    toast(nextRes ? '已移入历史已攻克' : '已移回待攻克');
+  };
+  handlers['delete-wrong-one'] = function (el) {
+    var bid = el.dataset.bid, qid = el.dataset.qid;
+    var key = bid + '|' + qid;
+    var prev = cloneObj(DB.wrong[key]);
+    if (!prev) return;
+    DB.wrong[key] = {
+      n: 0, wrongTotal: 0, streak: 0, lastWrongAns: '', lastWrongAt: 0, resolved: true, t: Date.now(), del: true
+    };
+    save(true);
+    render();
+    toast('已删除这条错题记录', {
+      undo: function () {
+        prev.t = Date.now();
+        delete prev.del;
+        DB.wrong[key] = prev;
+        save(true);
+        render();
+        toast('已恢复错题记录');
+      }
+    });
+  };
+  handlers['export-bank-cuoti'] = function (el) {
+    var bank = getBank(el.dataset.id);
+    if (!bank) return;
+    var resolvedMode = el.dataset.tab === 'resolved';
+    var items = getSortedWrongItems(bank, resolvedMode, route.params.wsort || 'freq');
+    if (!items.length) { toast('当前列表没有可导出的错题'); return; }
+    var entries = items.map(function (it) {
+      var note = getNote(bank.id, it.q.id);
+      var reason = '累计错 ' + it.w.wrongTotal + ' 次' + (it.w.lastWrongAns ? '，上次误选 ' + it.w.lastWrongAns : '') + (note ? '；笔记：' + note : '');
+      return { bankName: bank.name, q: it.q, wrongReason: reason };
+    });
+    download('cuoti-' + bank.name.replace(/[\\/:*?"<>|]/g, '_') + '-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(buildCuotiPayload(entries), null, 2));
+  };
+  handlers['export-one-cuoti'] = function (el) {
+    var bank = getBank(el.dataset.bid);
+    var q = findQ(bank, el.dataset.qid);
+    if (!bank || !q) return;
+    var w = DB.wrong[bank.id + '|' + q.id] || {};
+    var note = getNote(bank.id, q.id);
+    var reason = (w.wrongTotal ? '累计错 ' + w.wrongTotal + ' 次' : '做题错误') + (w.lastWrongAns ? '，上次误选 ' + w.lastWrongAns : '') + (note ? '；笔记：' + note : '');
+    download('cuoti-单题-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(buildCuotiPayload([{ bankName: bank.name, q: q, wrongReason: reason }]), null, 2));
+  };
+  handlers['toggle-fav'] = function (el) {
+    var bid = el.dataset.bid, qid = el.dataset.qid;
+    if (!bid || !qid) return;
+    var on = toggleFav(bid, qid);
+    haptic(10);
+    save(true);
+    render();
+    toast(on ? '已加入收藏' : '已取消收藏');
+  };
+  handlers['edit-note'] = function (el) {
+    var bid = el.dataset.bid, qid = el.dataset.qid;
+    if (!bid || !qid) return;
+    openNoteModal(bid, qid);
+  };
+  handlers['reset-bank-session'] = function (el) {
+    var bid = el.dataset.id;
+    var prev = cloneObj(DB.sessions[bid]);
+    var prevDel = DB.deletedSessions[bid];
+    if (!prev) return;
+    delete DB.sessions[bid];
+    DB.deletedSessions[bid] = Date.now();
+    if (DB.activeBankId === bid) DB.activeBankId = null;
+    save(true);
+    render();
+    toast('已重置中断进度', {
+      undo: function () {
+        prev.updatedAt = Date.now();
+        DB.sessions[bid] = prev;
+        if (prevDel) DB.deletedSessions[bid] = prevDel;
+        else delete DB.deletedSessions[bid];
+        save(true);
+        render();
+        toast('已恢复中断进度');
+      }
+    });
+  };
+  handlers['reset-bank-progress'] = function (el) {
+    var b = getBank(el.dataset.id);
+    if (!b) return;
+    confirmBox('重置「' + b.name + '」做题进度？', '会清除该题库的中断会话和已做状态，错题档案、收藏和个人笔记会保留', '重置进度').then(function (ok) {
+      if (!ok) return;
+      var prevSess = cloneObj(DB.sessions[b.id]);
+      var prevDel = DB.deletedSessions[b.id];
+      var prevProg = {};
+      var prefix = b.id + '|';
+      Object.keys(DB.progress).forEach(function (k) {
+        if (k.indexOf(prefix) === 0) {
+          prevProg[k] = cloneObj(DB.progress[k]);
+          delete DB.progress[k];
+        }
+      });
+      delete DB.sessions[b.id];
+      DB.deletedSessions[b.id] = Date.now();
+      if (DB.activeBankId === b.id) DB.activeBankId = null;
+      save(true);
+      render();
+      toast('已重置做题进度', {
+        undo: function () {
+          Object.keys(prevProg).forEach(function (k) { DB.progress[k] = prevProg[k]; });
+          if (prevSess) { prevSess.updatedAt = Date.now(); DB.sessions[b.id] = prevSess; }
+          if (prevDel) DB.deletedSessions[b.id] = prevDel;
+          else delete DB.deletedSessions[b.id];
+          save(true);
+          render();
+          toast('已恢复做题进度');
+        }
+      });
+    });
+  };
 
   handlers['open-bank'] = function (el) { go('bank', { id: el.dataset.id }); };
 
@@ -2875,15 +3786,42 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   function removeBank(id) {
     var b = getBank(id);
     if (!b) return;
-    return confirmBox('删除「' + b.name + '」？', '题库和它的错题记录都会被删除', '删除', true).then(function (ok) {
+    return confirmBox('删除「' + b.name + '」？', '删除后 5 秒内可点「撤销」恢复（含进度、错题与笔记）', '删除', true).then(function (ok) {
       if (!ok) return;
+      var idx = DB.banks.indexOf(b);
+      var snapBank = cloneObj(b);
+      var snapDel = DB.deleted[b.id];
+      var snapSess = cloneObj(DB.sessions[b.id]);
+      var snapDelSess = DB.deletedSessions[b.id];
+      var prefix = b.id + '|';
+      var snapWrong = {}, snapProg = {}, snapFavs = {}, snapNotes = {};
+      Object.keys(DB.wrong).forEach(function (k) { if (k.indexOf(prefix) === 0) { snapWrong[k] = cloneObj(DB.wrong[k]); delete DB.wrong[k]; } });
+      Object.keys(DB.progress).forEach(function (k) { if (k.indexOf(prefix) === 0) { snapProg[k] = cloneObj(DB.progress[k]); delete DB.progress[k]; } });
+      Object.keys(DB.favs).forEach(function (k) { if (k.indexOf(prefix) === 0) { snapFavs[k] = cloneObj(DB.favs[k]); delete DB.favs[k]; } });
+      Object.keys(DB.notes).forEach(function (k) { if (k.indexOf(prefix) === 0) { snapNotes[k] = cloneObj(DB.notes[k]); delete DB.notes[k]; } });
       DB.banks = DB.banks.filter(function (x) { return x.id !== b.id; });
       DB.deleted[b.id] = Date.now();
-      Object.keys(DB.wrong).forEach(function (k) { if (k.indexOf(b.id + '|') === 0) delete DB.wrong[k]; });
-      if (DB.session && DB.session.bankId === b.id) DB.session = null;
+      delete DB.sessions[b.id];
+      DB.deletedSessions[b.id] = Date.now();
+      if (DB.activeBankId === b.id) DB.activeBankId = null;
       save(true);
-      if (route.name === 'bank') go('banks'); else render();
-      toast('已删除');
+      if (route.name === 'bank' || route.name === 'wrong-bank') go('banks'); else render();
+      toast('已删除「' + b.name + '」', {
+        undo: function () {
+          snapBank.updatedAt = Date.now();
+          DB.banks.splice(Math.max(0, Math.min(idx, DB.banks.length)), 0, snapBank);
+          if (snapDel) DB.deleted[snapBank.id] = snapDel; else delete DB.deleted[snapBank.id];
+          if (snapSess) { snapSess.updatedAt = Date.now(); DB.sessions[snapBank.id] = snapSess; }
+          if (snapDelSess) DB.deletedSessions[snapBank.id] = snapDelSess; else delete DB.deletedSessions[snapBank.id];
+          Object.assign(DB.wrong, snapWrong);
+          Object.assign(DB.progress, snapProg);
+          Object.assign(DB.favs, snapFavs);
+          Object.assign(DB.notes, snapNotes);
+          save(true);
+          render();
+          toast('已恢复题库');
+        }
+      });
     });
   }
 
@@ -2933,14 +3871,30 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     confirmBox('删除文件夹「' + f.name + '」？', n ? '里面的 ' + n + ' 个题库会保留，移到「未分组」' : '文件夹是空的', '删除', true).then(function (ok) {
       if (!ok) return;
       var now = Date.now();
+      var snapF = cloneObj(f);
+      var snapDelF = DB.deletedFolders[fid];
+      var movedIds = [];
       DB.folders = DB.folders.filter(function (x) { return x.id !== fid; });
       DB.deletedFolders[fid] = now;
       DB.banks.forEach(function (b) {
-        if (b.folderId === fid) { delete b.folderId; b.updatedAt = now; }
+        if (b.folderId === fid) { movedIds.push(b.id); delete b.folderId; b.updatedAt = now; }
       });
       save(true);
       if (route.name === 'folder') go('banks'); else render();
-      toast('已删除文件夹');
+      toast('已删除文件夹「' + f.name + '」', {
+        undo: function () {
+          snapF.updatedAt = Date.now();
+          DB.folders.unshift(snapF);
+          if (snapDelF) DB.deletedFolders[fid] = snapDelF; else delete DB.deletedFolders[fid];
+          movedIds.forEach(function (bid) {
+            var b = getBank(bid);
+            if (b) { b.folderId = fid; b.updatedAt = Date.now(); }
+          });
+          save(true);
+          render();
+          toast('已恢复文件夹');
+        }
+      });
     });
   }
   handlers['delete-folder'] = function (el) { removeFolder(el.dataset.id); };
@@ -3079,7 +4033,13 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   handlers['start-wrong-bank'] = function (el) {
     var b = getBank(el.dataset.id);
     if (!b) return;
-    startSession(b, { order: 'random', mode: 'practice', onlyWrong: true });
+    var exist = getBankSession(b.id);
+    var goWrong = function () { startSession(b, { order: 'random', mode: 'practice', scope: 'wrong', onlyWrong: true }); };
+    if (exist) {
+      confirmBox('已有未完成进度', '该题库目前停在第 ' + (exist.idx + 1) + ' 题，切换刷错题会替换当前中断进度（已做记录、错题和收藏都会保留）。', '刷错题').then(function (ok) {
+        if (ok) goWrong();
+      });
+    } else goWrong();
   };
 
   function infoModal(opts) {
@@ -3088,8 +4048,9 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     mask.innerHTML = '<div class="modal">' +
       '<h3>' + esc(opts.title || '') + '</h3>' +
       '<div class="mdesc" style="text-align:left;white-space:pre-wrap;margin-top:12px;line-height:1.62">' + esc(opts.body || '') + '</div>' +
-      '<div class="acts">' +
+      '<div class="acts" style="flex-wrap:wrap">' +
         (opts.onDelete ? '<button class="btn danger" data-x="del">' + esc(opts.delText || '删除') + '</button>' : '') +
+        (opts.onNote ? '<button class="btn" data-x="note">' + esc(opts.noteText || '笔记') + '</button>' : '') +
         (opts.onEdit ? '<button class="btn" data-x="edit">' + esc(opts.editText || '编辑') + '</button>' : '') +
         '<button class="btn primary" data-x="close">关闭</button>' +
       '</div></div>';
@@ -3103,6 +4064,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       var b = e.target.closest('[data-x]');
       if (b) {
         if (b.dataset.x === 'del' && opts.onDelete) { close(); opts.onDelete(); }
+        else if (b.dataset.x === 'note' && opts.onNote) { close(); opts.onNote(); }
         else if (b.dataset.x === 'edit' && opts.onEdit) { close(); opts.onEdit(); }
         else close();
       } else if (e.target === mask) close();
@@ -3112,14 +4074,26 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   handlers['peek'] = function (el) {
     var b = getBank(route.params.id);
     if (!b) return;
-    var q = b.questions[Number(el.dataset.i)];
+    var qIdx = Number(el.dataset.i);
+    var q = b.questions[qIdx];
     if (!q) return;
     var opts = (q.options || []).map(function (o) { return o.key + '. ' + o.text; }).join('\n');
+    var wi = DB.wrong[b.id + '|' + q.id];
+    var note = getNote(b.id, q.id);
+    var extra = '';
+    if (wi && !wi.del && wi.wrongTotal > 0) {
+      extra += '\n\n错题记录：累计错 ' + wi.wrongTotal + ' 次' +
+        (wi.lastWrongAns ? ' · 上次误选 ' + wi.lastWrongAns : '') +
+        (wi.resolved ? ' · 已攻克' : ' · 待攻克');
+    }
+    if (note) extra += '\n个人笔记：' + note;
     var body = q.stem + (opts ? '\n\n' + opts : '') + '\n\n答案：' + answerText(q) +
-      (q.analysis ? '\n解析：' + q.analysis : '\n解析：（无）');
+      (q.analysis ? '\n解析：' + q.analysis : '\n解析：（无）') + extra;
     infoModal({
-      title: typeName(q.type),
+      title: typeName(q.type) + (isFav(b.id, q.id) ? ' · ★ 已收藏' : ''),
       body: body,
+      noteText: note ? '改笔记' : '记笔记',
+      onNote: function () { openNoteModal(b.id, q.id); },
       editText: '编辑',
       onEdit: function () {
         modal({
@@ -3154,13 +4128,31 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
         });
       },
       onDelete: function () {
-        confirmBox('删除这道题？', '只删这一题，不影响其他题目', '删除', true).then(function (ok) {
+        confirmBox('删除这道题？', '删除后 5 秒内可撤销', '删除', true).then(function (ok) {
           if (!ok) return;
+          var snapQ = cloneObj(q);
+          var key = b.id + '|' + q.id;
+          var snapW = cloneObj(DB.wrong[key]);
+          var snapP = cloneObj(DB.progress[key]);
+          var snapF = cloneObj(DB.favs[key]);
+          var snapN = cloneObj(DB.notes[key]);
           b.questions = b.questions.filter(function (x) { return x.id !== q.id; });
           b.updatedAt = Date.now();
           save(true);
           render();
-          toast('已删除');
+          toast('已删除题目', {
+            undo: function () {
+              b.questions.splice(Math.max(0, Math.min(qIdx, b.questions.length)), 0, snapQ);
+              if (snapW) DB.wrong[key] = snapW;
+              if (snapP) DB.progress[key] = snapP;
+              if (snapF) DB.favs[key] = snapF;
+              if (snapN) DB.notes[key] = snapN;
+              b.updatedAt = Date.now();
+              save(true);
+              render();
+              toast('已恢复题目');
+            }
+          });
         });
       }
     });
@@ -3201,29 +4193,53 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   };
 
   handlers['clear-wrong'] = function () {
-    confirmBox('清空错题本？', '所有错题记录都会被移除', '清空', true).then(function (ok) {
+    confirmBox('清空错题本？', '所有待攻克与历史已攻克错题记录都会移除（5 秒内可撤销）', '清空', true).then(function (ok) {
       if (!ok) return;
+      var snapWrong = cloneObj(DB.wrong);
       var now = Date.now();
-      Object.keys(DB.wrong).forEach(function (k) { DB.wrong[k] = { n: 0, t: now, del: true }; });
+      Object.keys(DB.wrong).forEach(function (k) {
+        DB.wrong[k] = { n: 0, wrongTotal: 0, streak: 0, lastWrongAns: '', lastWrongAt: 0, resolved: true, t: now, del: true };
+      });
       save(true);
       render();
+      toast('已清空错题本', {
+        undo: function () {
+          var tNow = Date.now();
+          Object.keys(snapWrong).forEach(function (k) {
+            if (snapWrong[k]) { snapWrong[k].t = tNow; DB.wrong[k] = snapWrong[k]; }
+          });
+          save(true);
+          render();
+          toast('已恢复错题本');
+        }
+      });
     });
   };
   handlers['export-cuoti'] = function () {
     var entries = [];
     DB.banks.forEach(function (b) {
       (b.questions || []).forEach(function (q) {
-        if (isWrongEntry(DB.wrong[b.id + '|' + q.id])) entries.push({ bankName: b.name, q: q });
+        var w = DB.wrong[b.id + '|' + q.id];
+        if (isActiveWrong(w)) {
+          var note = getNote(b.id, q.id);
+          var reason = '累计错 ' + w.wrongTotal + ' 次' + (w.lastWrongAns ? '，上次误选 ' + w.lastWrongAns : '') + (note ? '；笔记：' + note : '');
+          entries.push({ bankName: b.name, q: q, wrongReason: reason });
+        }
       });
     });
-    if (!entries.length) { toast('没有可导出的错题'); return; }
+    if (!entries.length) { toast('没有可导出的待攻克错题'); return; }
     download('cuoti-导入错题-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(buildCuotiPayload(entries), null, 2));
   };
   handlers['export-result-cuoti'] = function () {
     var r = route.params.result;
     var bank = r && getBank(r.bankId);
     if (!r || !bank || !r.wrongIds || !r.wrongIds.length) { toast('本轮没有错题'); return; }
-    var entries = r.wrongIds.map(function (id) { return findQ(bank, id); }).filter(Boolean).map(function (q) { return { bankName: bank.name, q: q }; });
+    var entries = r.wrongIds.map(function (id) { return findQ(bank, id); }).filter(Boolean).map(function (q) {
+      var w = DB.wrong[bank.id + '|' + q.id] || {};
+      var note = getNote(bank.id, q.id);
+      var reason = (w.wrongTotal ? '累计错 ' + w.wrongTotal + ' 次' : '做题错误') + (w.lastWrongAns ? '，上次误选 ' + w.lastWrongAns : '') + (note ? '；笔记：' + note : '');
+      return { bankName: bank.name, q: q, wrongReason: reason };
+    });
     download('cuoti-本轮错题-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(buildCuotiPayload(entries), null, 2));
   };
   handlers['retry-wrong'] = function () {
@@ -3241,7 +4257,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   handlers['bank-show-all'] = function () { route.params.showAll = true; render(); };
   handlers['clear-bank-q'] = function () { route.params.q = ''; render(); };
   handlers['hl-stem'] = function () {
-    var s = DB.session;
+    var s = currentSession();
     if (!s) return;
     var qid = s.ids[s.idx];
     var sel = window.getSelection ? String(window.getSelection()).trim() : '';
@@ -3252,14 +4268,16 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     var idx = arr.indexOf(sel);
     if (idx >= 0) arr.splice(idx, 1); else arr.push(sel);
     if (arr.length) s.hl[qid] = arr; else delete s.hl[qid];
+    s.updatedAt = Date.now();
     try { window.getSelection().removeAllRanges(); } catch (e) {}
     save();
     render();
   };
   handlers['hl-clear'] = function () {
-    var s = DB.session;
+    var s = currentSession();
     if (!s || !s.hl) return;
     delete s.hl[s.ids[s.idx]];
+    s.updatedAt = Date.now();
     save();
     render();
   };
@@ -3268,12 +4286,43 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   handlers['set-size'] = function (el) { DB.settings.size = el.dataset.v; applySize(); save(); render(); };
   handlers['toggle-auto'] = function () { DB.settings.autoNext = !DB.settings.autoNext; save(); render(); };
   handlers['toggle-haptic'] = function () { DB.settings.haptic = !DB.settings.haptic; save(); render(); if (DB.settings.haptic) haptic(20); };
+  handlers['set-master-streak'] = function (el) {
+    var v = Number(el.dataset.v);
+    DB.settings.masterStreak = isNaN(v) ? 2 : v;
+    save(true);
+    render();
+    toast(v === 0 ? '已改为仅手动移出错题' : '已设为连对 ' + v + ' 次自动移入已攻克');
+  };
 
+  function buildFullBackupObj() {
+    return {
+      app: 'quiz',
+      version: 4,
+      exportedAt: new Date().toISOString(),
+      banks: DB.banks,
+      folders: DB.folders,
+      wrong: DB.wrong,
+      progress: DB.progress,
+      sessions: DB.sessions,
+      deletedSessions: DB.deletedSessions,
+      favs: DB.favs,
+      notes: DB.notes,
+      daily: DB.daily,
+      history: DB.history,
+      settings: {
+        theme: DB.settings.theme,
+        size: DB.settings.size,
+        haptic: DB.settings.haptic,
+        autoNext: DB.settings.autoNext,
+        masterStreak: DB.settings.masterStreak
+      }
+    };
+  }
   handlers['export-all'] = function () {
-    download('题库备份-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify({ app: 'quiz', version: 3, banks: DB.banks, folders: DB.folders }, null, 2));
+    download('题库完整备份-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(buildFullBackupObj(), null, 2));
   };
   handlers['copy-all'] = function () {
-    copyText(JSON.stringify({ app: 'quiz', version: 3, banks: DB.banks, folders: DB.folders }));
+    copyText(JSON.stringify(buildFullBackupObj()));
   };
   handlers['install-help'] = function () {
     infoModal({
@@ -3335,14 +4384,20 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   };
 
   handlers['wipe'] = function () {
-    confirmBox('清空所有数据？', '题库、错题、成绩都会删除，其他设备同步后也会清空', '全部清空', true).then(function (ok) {
+    confirmBox('清空所有数据？', '题库、进度、错题、收藏、笔记与成绩都会删除，其他设备同步后也会清空', '全部清空', true).then(function (ok) {
       if (!ok) return;
       var now = Date.now();
-      DB.banks.forEach(function (b) { DB.deleted[b.id] = now; });
+      DB.banks.forEach(function (b) { DB.deleted[b.id] = now; DB.deletedSessions[b.id] = now; });
       DB.banks = [];
       DB.folders.forEach(function (f) { DB.deletedFolders[f.id] = now; });
       DB.folders = [];
       DB.wrong = {};
+      DB.progress = {};
+      DB.sessions = {};
+      DB.activeBankId = null;
+      DB.favs = {};
+      DB.notes = {};
+      DB.daily = {};
       DB.history = [];
       DB.session = null;
       persist();
@@ -3359,7 +4414,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
 
   /* ---- 答题交互 ---- */
   handlers['opt'] = function (el) {
-    var s = DB.session;
+    var s = currentSession();
     if (!s || s.finished) return;
     var qid = s.ids[s.idx];
     if (s.judged[qid]) return;
@@ -3375,18 +4430,20 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       var i = cur.indexOf(key);
       if (i >= 0) cur.splice(i, 1); else cur.push(key);
       if (cur.length) s.answers[qid] = cur.sort(); else delete s.answers[qid];
+      s.updatedAt = Date.now();
       save();
       render();
       return;
     }
     /* 单选 / 判断：只记录选择，必须点「确认作答」才判分 */
     s.answers[qid] = key;
+    s.updatedAt = Date.now();
     save();
     render();
   };
 
   handlers['confirm'] = function () {
-    var s = DB.session;
+    var s = currentSession();
     if (!s || s.finished) return;
     var qid = s.ids[s.idx];
     if (s.judged[qid]) return;
@@ -3402,10 +4459,11 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       return;
     }
     flushQTime(s);
+    s.updatedAt = Date.now();
     if (s.mode === 'exam') { save(); nextQuestion(); return; }
     s.judged[qid] = true;
     var okNow = isCorrect(q, s.answers[qid]);
-    recordWrongResult(bank.id, qid, okNow);
+    recordQuestionAttempt(bank.id, qid, okNow, formatUserAns(q, s.answers[qid]));
     save();
     autoScrollExplain = true;
     render();
@@ -3417,12 +4475,13 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
 
   function nextQuestion() {
     clearAutoNext();
-    var s = DB.session;
+    var s = currentSession();
     if (!s) return;
     flushQTime(s);
     if (s.idx >= s.ids.length - 1) { finishSession(); return; }
     s.idx++;
     s.qEnterAt = Date.now();
+    s.updatedAt = Date.now();
     save(true);
     render();
     window.scrollTo(0, 0);
@@ -3430,41 +4489,49 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   handlers['next'] = function () { nextQuestion(); };
   handlers['prev'] = function () {
     clearAutoNext();
-    var s = DB.session;
+    var s = currentSession();
     if (!s) return;
     flushQTime(s);
-    if (s.idx > 0) { s.idx--; s.qEnterAt = Date.now(); save(true); render(); window.scrollTo(0, 0); }
+    if (s.idx > 0) { s.idx--; s.qEnterAt = Date.now(); s.updatedAt = Date.now(); save(true); render(); window.scrollTo(0, 0); }
     else toast('已经是第一题');
   };
 
   handlers['submit-exam'] = function () {
-    var s = DB.session;
+    var s = currentSession();
     if (!s) return;
-    var done = Object.keys(s.answers).length;
-    confirmBox('确定交卷？', '已作答 ' + done + ' / ' + s.ids.length + ' 题', '交卷').then(function (ok) {
+    var done = sessionAnsweredCount(s);
+    confirmBox('确定交卷？', '已作答 ' + done + ' / ' + s.ids.length + ' 题（留空的题不计入错题本）', '交卷').then(function (ok) {
       if (ok) finishSession();
     });
   };
 
   handlers['quit'] = function () {
-    var s = DB.session;
+    var s = currentSession();
     if (!s) { go('home'); return; }
     clearAutoNext();
-    confirmBox('退出练习？', '进度会保留，下次可以继续', '退出').then(function (ok) {
+    var bid = s.bankId;
+    var atIdx = s.idx + 1;
+    confirmBox('退出练习？', '本库进度会独立保留（停在第 ' + atIdx + ' 题），切其他题库不会覆盖', '退出').then(function (ok) {
       if (!ok) return;
-      flushQTime(DB.session);
-      DB.session.elapsedMs = Date.now() - DB.session.t0;
+      var cur = currentSession();
+      if (cur) {
+        flushQTime(cur);
+        cur.elapsedMs = Date.now() - cur.t0;
+        cur.updatedAt = Date.now();
+      }
       save(true);
       stopTick();
-      go('home');
+      go('bank', { id: bid });
+      toast('进度已保存（停在第 ' + atIdx + ' 题）');
     });
   };
 
   handlers['toggle-flag'] = function (el) {
-    var s = DB.session;
+    var s = currentSession();
     if (!s) return;
     var qid = el.dataset.qid;
     s.flags[qid] = !s.flags[qid];
+    s.updatedAt = Date.now();
     save();
     render();
   };
@@ -3473,13 +4540,14 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
 
   handlers['jump'] = function (el) {
     clearAutoNext();
-    var s = DB.session;
+    var s = currentSession();
     if (!s) return;
     var i = Number(el.dataset.i);
     if (isNaN(i) || i < 0 || i >= s.ids.length) return;
     flushQTime(s);
     s.idx = i;
     s.qEnterAt = Date.now();
+    s.updatedAt = Date.now();
     save(true);
     render();
     window.scrollTo(0, 0);
@@ -3491,39 +4559,53 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     openStartSheet(bank);
   };
 
-  /* ---------- 开始面板 ---------- */
+  /* ---------- 开始面板（仅范围筛选，不做抽题数量限制） ---------- */
   function openStartSheet(bank) {
-    var state = { order: 'sequence', mode: 'practice', limit: 0 };
+    var st = bankStats(bank);
+    var state = { scope: 'all', order: 'sequence', mode: 'practice', limit: 0 };
     var mask = document.createElement('div');
     mask.className = 'sheet-mask';
     var sheet = document.createElement('div');
     sheet.className = 'sheet';
     var limits = [[0, '不限'], [10, '10 分钟'], [30, '30 分钟'], [60, '60 分钟']];
 
+    function scopeCount(sc) {
+      if (sc === 'unseen') return st.unseen;
+      if (sc === 'wrong') return st.activeWrong;
+      if (sc === 'fav') return st.favs;
+      return st.total;
+    }
+
     function paint() {
+      var cnt = scopeCount(state.scope);
       sheet.innerHTML =
         '<div class="grab"></div>' +
         '<h3>' + esc(bank.name) + '</h3>' +
-        '<div class="sh-sub">' + bank.questions.length + ' 道题，选好就开始</div>' +
-        '<div style="font-size:12.5px;font-weight:600;color:var(--t2);margin:6px 2px 8px">题目顺序</div>' +
+        '<div class="sh-sub">共 ' + st.total + ' 题 · 已做 ' + st.seen + ' 题 · 待攻克错题 ' + st.activeWrong + ' 题</div>' +
+        '<div style="font-size:12.5px;font-weight:600;color:var(--t2);margin:6px 2px 8px">练习范围</div>' +
+        '<div class="seg lg" data-group="scope">' +
+          [['all', '全部 ' + st.total], ['unseen', '未做 ' + st.unseen], ['wrong', '错题 ' + st.activeWrong], ['fav', '收藏 ' + st.favs]].map(function (o) {
+            return '<button data-v="' + o[0] + '" aria-selected="' + (state.scope === o[0]) + '">' + o[1] + '</button>';
+          }).join('') + '</div>' +
+        '<div style="font-size:12.5px;font-weight:600;color:var(--t2);margin:16px 2px 8px">题目顺序</div>' +
         '<div class="seg lg" data-group="order">' +
           [['sequence', '顺序'], ['random', '乱序'], ['reverse', '倒序']].map(function (o) {
             return '<button data-v="' + o[0] + '" aria-selected="' + (state.order === o[0]) + '">' + o[1] + '</button>';
           }).join('') + '</div>' +
-        '<div style="font-size:12.5px;font-weight:600;color:var(--t2);margin:18px 2px 8px">模式</div>' +
+        '<div style="font-size:12.5px;font-weight:600;color:var(--t2);margin:16px 2px 8px">模式</div>' +
         '<div class="seg lg" data-group="mode">' +
           [['practice', '练习·判改'], ['exam', '考试·交卷'], ['recite', '背题·看解']].map(function (o) {
             return '<button data-v="' + o[0] + '" aria-selected="' + (state.mode === o[0]) + '">' + o[1] + '</button>';
           }).join('') + '</div>' +
         (state.mode === 'exam'
-          ? '<div style="font-size:12.5px;font-weight:600;color:var(--t2);margin:18px 2px 8px">限时</div>' +
+          ? '<div style="font-size:12.5px;font-weight:600;color:var(--t2);margin:16px 2px 8px">限时</div>' +
             '<div class="seg lg" data-group="limit">' +
             limits.map(function (o) {
               return '<button data-v="' + o[0] + '" aria-selected="' + (state.limit === o[0]) + '">' + o[1] + '</button>';
             }).join('') + '</div>'
           : '') +
-        '<div style="margin-top:22px"><button class="btn primary wide" data-go="1">开始 · ' +
-          (state.order === 'sequence' ? '顺序' : state.order === 'random' ? '乱序' : '倒序') + '</button></div>';
+        '<div style="margin-top:22px"><button class="btn primary wide" data-go="1" ' + (cnt ? '' : 'disabled') + '>' +
+          (cnt ? ('开始（' + cnt + ' 题）· ' + (state.order === 'sequence' ? '顺序' : state.order === 'random' ? '乱序' : '倒序')) : '该范围暂无题目') + '</button></div>';
     }
     paint();
 
@@ -3533,13 +4615,26 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       var b = e.target.closest('button');
       if (!b) return;
       if (b.dataset.go) {
+        var cnt = scopeCount(state.scope);
+        if (!cnt) { toast('该范围暂无题目'); return; }
         var bankNow = bank;
+        var picked = { scope: state.scope, order: state.order, mode: state.mode, limitMin: state.limit };
+        var exist = getBankSession(bankNow.id);
         close();
-        startSession(bankNow, { order: state.order, mode: state.mode, limitMin: state.limit });
+        if (exist) {
+          setTimeout(function () {
+            confirmBox('已有未完成进度', '该题库目前停在第 ' + (exist.idx + 1) + ' 题，开新练习会替换当前中断进度（已做记录、错题和收藏都会保留）。确定开始吗？', '开始新练习').then(function (ok) {
+              if (ok) startSession(bankNow, picked);
+            });
+          }, 180);
+        } else {
+          startSession(bankNow, picked);
+        }
         return;
       }
       var group = b.parentNode.dataset.group;
       var v = b.dataset.v;
+      if (group === 'scope') state.scope = v;
       if (group === 'order') state.order = v;
       if (group === 'mode') state.mode = v;
       if (group === 'limit') state.limit = Number(v);
@@ -3558,7 +4653,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
 
   /* ---------- 答题卡 ---------- */
   function openCard() {
-    var s = DB.session;
+    var s = currentSession();
     if (!s) return;
     var mask = document.createElement('div');
     mask.className = 'sheet-mask';
@@ -3601,7 +4696,10 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       if (b.dataset.close) { close(); return; }
       if (b.dataset.submit) { close(); handlers['submit-exam'](); return; }
       if (b.dataset.i == null) return;
+      flushQTime(s);
       s.idx = Number(b.dataset.i);
+      s.qEnterAt = Date.now();
+      s.updatedAt = Date.now();
       save(true);
       close();
       render();
@@ -3780,7 +4878,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   }
 
   function toggleElimFromEl(el) {
-    var s = DB.session;
+    var s = currentSession();
     if (!s || s.finished) return;
     var qid = s.ids[s.idx];
     if (s.judged[qid]) { toast('已经判分，不能再排除'); return; }
@@ -3788,11 +4886,19 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     if (!key) return;
     var on = toggleElim(s, qid, key);
     if (on) dropAnswer(s, qid, key);
+    s.updatedAt = Date.now();
     haptic(14);
     save();
     render();
     toast(on ? '已排除 ' + key + '，再长按可恢复' : '已恢复 ' + key);
   }
+
+  /* iOS 长按防护：选项与题库/文件夹行屏蔽系统选字菜单，保留题干可选字高亮 */
+  document.addEventListener('selectstart', function (e) {
+    if (e.target && e.target.closest && e.target.closest('.opt, [data-act="open-bank"], [data-act="open-folder"]')) {
+      e.preventDefault();
+    }
+  });
 
   /* 新的一次按下手势开始，解除“吞掉抬手 click”的屏蔽 */
   document.addEventListener('pointerdown', function () { opFiredAt = 0; }, true);
@@ -3879,11 +4985,12 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       }, 160);
       return;
     }
-    if (e.target.id !== 'fillInput' || !DB.session) return;
-    var s = DB.session;
+    var s = currentSession();
+    if (e.target.id !== 'fillInput' || !s) return;
     var qid = s.ids[s.idx];
     if (e.target.value.trim()) s.answers[qid] = e.target.value;
     else delete s.answers[qid];
+    s.updatedAt = Date.now();
     save();
   });
 
@@ -3892,7 +4999,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     if (route.name !== 'practice') return;
     if (e.target.id === 'fillInput' && e.key === 'Enter') {
       e.preventDefault();
-      var sf = DB.session;
+      var sf = currentSession();
       if (sf && !sf.finished && !sf.judged[sf.ids[sf.idx]]) handlers['confirm']();
       else nextQuestion();
       return;
@@ -3900,7 +5007,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
     if (e.key === 'Enter') {
       e.preventDefault();
-      var s = DB.session;
+      var s = currentSession();
       /* 还没判分时，回车等于「确认作答」；判分后才是下一题 */
       if (s && !s.finished && !s.judged[s.ids[s.idx]]) handlers['confirm']();
       else nextQuestion();

@@ -1564,10 +1564,11 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     bank.updatedAt = bank.updatedAt || now;
     var list = opts.preserveOrder ? pool.slice() : orderList(pool, opts.order || 'sequence');
     clearAutoNext();
+    var mode = opts.mode || 'practice';
     var sess = {
       bankId: bank.id,
       order: opts.order || 'sequence',
-      mode: opts.mode || 'practice',
+      mode: mode,
       scope: scope,
       onlyWrong: scope === 'wrong',
       ids: list.map(function (q) { return q.id; }),
@@ -1578,12 +1579,12 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       flags: {},
       hl: {},           // qid -> [highlighted substrings]
       qTimes: {},       // qid -> accumulated ms
-      qEnterAt: now,
+      qEnterAt: mode === 'recite' ? 0 : now,
       startedAt: now,
       updatedAt: now,
-      t0: now,
+      t0: mode === 'exam' ? now : 0,
       elapsedMs: 0,
-      limitMs: (opts.limitMin || 0) * 60000,
+      limitMs: mode === 'exam' ? (opts.limitMin || 0) * 60000 : 0,
       finished: false
     };
     if (sess.mode === 'recite') {
@@ -1596,21 +1597,45 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     DB.activeBankId = bank.id;
     delete DB.deletedSessions[bank.id];
     save(true);
-    startTick();
+    if (sess.mode === 'recite') stopTick();
+    else startTick();
     go('practice');
   }
   var autoNextTimer = null;
   function clearAutoNext() {
     if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
   }
+  function armQEnter(s) {
+    if (!s || s.finished || s.mode === 'recite') {
+      if (s) s.qEnterAt = 0;
+      return;
+    }
+    var qid = s.ids[s.idx];
+    if (s.mode === 'practice' && s.judged && s.judged[qid]) s.qEnterAt = 0;
+    else s.qEnterAt = Date.now();
+  }
+  function currentQMs(s, qid) {
+    if (!s || !qid) return 0;
+    var base = (s.qTimes && Number(s.qTimes[qid])) || 0;
+    if (s.mode === 'practice' && s.judged && s.judged[qid]) return base;
+    if (s.ids && s.ids[s.idx] === qid && s.qEnterAt) {
+      var dt = Math.max(0, Date.now() - s.qEnterAt);
+      if (dt < 600000) return base + dt;
+    }
+    return base;
+  }
   function flushQTime(s) {
     if (!s || s.finished || s.mode === 'recite') return;
     var qid = s.ids[s.idx];
     if (!qid || !s.qEnterAt) return;
+    if (s.mode === 'practice' && s.judged && s.judged[qid]) {
+      s.qEnterAt = 0;
+      return;
+    }
     if (!s.qTimes) s.qTimes = {};
     var dt = Math.max(0, Date.now() - s.qEnterAt);
     if (dt < 600000) s.qTimes[qid] = (s.qTimes[qid] || 0) + dt;
-    s.qEnterAt = Date.now();
+    s.qEnterAt = 0;
   }
   function resumeSession(bankId) {
     var targetId = bankId;
@@ -1622,9 +1647,15 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     var s = getBankSession(targetId);
     if (!s) { toast('该题库没有未完成进度'); return; }
     DB.activeBankId = targetId;
-    s.t0 = Date.now() - (s.elapsedMs || 0);
-    s.qEnterAt = Date.now();
-    startTick();
+    if (s.mode === 'exam') {
+      s.t0 = Date.now() - (s.elapsedMs || 0);
+    } else {
+      s.t0 = 0;
+      s.elapsedMs = 0;
+    }
+    armQEnter(s);
+    if (s.mode === 'recite') stopTick();
+    else startTick();
     go('practice');
   }
   var tickTimer = null;
@@ -1632,24 +1663,30 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     clearInterval(tickTimer);
     tickTimer = setInterval(function () {
       var s = currentSession();
-      if (route.name !== 'practice' || !s || s.finished) return;
-      var ms = Date.now() - s.t0;
-      s.elapsedMs = ms;
+      if (route.name !== 'practice' || !s || s.finished || s.mode === 'recite') return;
       var chip = document.getElementById('timerChip');
       var big = document.getElementById('timerBig');
       if (!chip && !big) return;
       var txt, warn = false;
-      if (s.limitMs) {
-        var left = s.limitMs - ms;
-        txt = fmtClock(left);
-        warn = left <= 60000;
-        if (left <= 0) { toast('时间到，自动交卷'); finishSession(true); return; }
+      if (s.mode === 'practice') {
+        var qMs = currentQMs(s, s.ids[s.idx]);
+        txt = fmtClock(qMs);
+        warn = qMs > 60000;
       } else {
-        txt = fmtClock(ms);
+        var ms = Date.now() - s.t0;
+        s.elapsedMs = ms;
+        if (s.limitMs) {
+          var left = s.limitMs - ms;
+          txt = fmtClock(left);
+          warn = left <= 60000;
+          if (left <= 0) { toast('时间到，自动交卷'); finishSession(true); return; }
+        } else {
+          txt = fmtClock(ms);
+        }
       }
       if (chip) { chip.querySelector('span').textContent = txt; chip.classList.toggle('warn', warn); }
       if (big) { big.textContent = txt; big.classList.toggle('warn', warn); }
-    }, 400);
+    }, 250);
   }
   function stopTick() { clearInterval(tickTimer); tickTimer = null; }
 
@@ -1905,13 +1942,16 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     if (DB.history.length) {
       var last = DB.history.slice(-1)[0];
       var lb = getBank(last.bankId);
+      var lastTimeTxt = last.mode === 'practice'
+        ? (last.avgMs ? ' · 均题 ' + fmtDur(last.avgMs) : '')
+        : (last.ms ? ' · 总用时 ' + fmtDur(last.ms) : '');
       h += '<div class="section"><div class="section-head"><h2>上次成绩</h2></div>' +
         '<div class="card pad" style="display:flex;align-items:center;gap:14px">' +
           '<div style="width:54px;height:54px;border-radius:17px;background:var(--blue-soft);color:var(--blue);display:flex;align-items:baseline;justify-content:center;gap:1px;font-size:19px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums;white-space:nowrap">' +
             Math.round((last.correct / last.total) * 100) + '<span style="font-size:11px;font-weight:600">分</span>' +
           '</div>' +
           '<div class="grow"><div style="font-weight:600;font-size:15px" class="truncate">' + esc(lb ? lb.name : '题库') + '</div>' +
-          '<div class="meta">' + last.correct + ' / ' + last.total + ' 题正确 · 用时 ' + fmtDur(last.ms) + '</div></div>' +
+          '<div class="meta">' + last.correct + ' / ' + last.total + ' 题正确' + lastTimeTxt + '</div></div>' +
         '</div></div>';
     }
 
@@ -2145,8 +2185,9 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     return html;
   }
   function paceBadgeHTML(ms) {
-    var sec = Math.round((Number(ms) || 0) / 1000);
-    if (!sec) return '';
+    var raw = Number(ms) || 0;
+    if (raw <= 0) return '';
+    var sec = Math.max(1, Math.round(raw / 1000));
     var cls = sec > 90 ? 'slow' : sec > 60 ? 'warn' : 'fast';
     return '<span class="pace-badge ' + cls + '">' + sec + 's</span>';
   }
@@ -2498,11 +2539,22 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     if (isNaN(needStreak)) needStreak = 2;
     var h = '<div class="pwrap"><div class="qcol">';
 
+    var timerTxt = '00:00';
+    var timerWarn = false;
+    if (s.mode === 'practice') {
+      var qCurMs = currentQMs(s, qid);
+      timerTxt = fmtClock(qCurMs);
+      timerWarn = qCurMs > 60000;
+    } else if (s.mode === 'exam') {
+      timerTxt = s.limitMs ? fmtClock(s.limitMs - s.elapsedMs) : fmtClock(s.elapsedMs);
+      timerWarn = !!(s.limitMs && (s.limitMs - s.elapsedMs) <= 60000);
+    }
+
     h += '<div class="quizbar">' +
       '<div class="l1">' +
         '<button class="iconbtn" data-act="quit">' + I.close + '</button>' +
         '<div class="grow"><div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
-        '<div class="chip" id="timerChip">' + I.clock + '<span>' + (s.limitMs ? fmtClock(s.limitMs - s.elapsedMs) : fmtClock(s.elapsedMs)) + '</span></div>' +
+        (s.mode !== 'recite' ? '<div class="chip' + (timerWarn ? ' warn' : '') + '" id="timerChip">' + I.clock + '<span>' + timerTxt + '</span></div>' : '') +
       '</div>' +
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
         '<div class="qhead" style="margin:0;flex-wrap:wrap">第 ' + (s.idx + 1) + ' / ' + s.ids.length + ' 题' +
@@ -2571,8 +2623,11 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
           '<button class="hl-btn" data-act="edit-note" data-bid="' + bank.id + '" data-qid="' + qid + '">编辑笔记</button></div>' +
           '<div class="nb">' + esc(qNote) + '</div></div>'
         : '<div style="margin-top:10px"><button class="hl-btn" data-act="edit-note" data-bid="' + bank.id + '" data-qid="' + qid + '">' + I.note + ' 添加个人笔记</button></div>';
+      var qLockMs = (s.qTimes && s.qTimes[qid]) || 0;
       h += '<div class="explain ' + (ok ? 'ok' : 'no') + '">' +
-        '<div class="eh">' + (s.mode === 'recite' ? I.check + '<span>背题模式</span>' : ok ? I.check + '<span>回答正确</span>' : I.x + '<span>回答错误</span>') + '</div>' +
+        '<div class="eh">' + (s.mode === 'recite' ? I.check + '<span>背题模式</span>' : ok ? I.check + '<span>回答正确</span>' : I.x + '<span>回答错误</span>') +
+          (s.mode === 'practice' && qLockMs > 0 ? '<span style="margin-left:auto">' + paceBadgeHTML(qLockMs) + '</span>' : '') +
+        '</div>' +
         (ok
           ? '<div class="answer-line">正确答案：' + esc(answerText(q)) + '</div>'
           : '<div class="answer-line">正确答案：' + esc(answerText(q)) + '</div>' +
@@ -2619,10 +2674,11 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     }
 
     if (wide()) {
+      var railTimerLabel = s.mode === 'practice' ? '本题用时' : (s.mode === 'recite' ? '进度' : (s.limitMs ? '剩余时间' : '总用时'));
       h += '</div><aside class="rail">' +
         '<div class="panel">' +
-          '<div class="ph"><span>用时</span><span>' + (s.mode === 'exam' ? '考试' : s.mode === 'recite' ? '背题' : '练习') + '</span></div>' +
-          '<div class="timerbig" id="timerBig">' + (s.limitMs ? fmtClock(s.limitMs - s.elapsedMs) : fmtClock(s.elapsedMs)) + '</div>' +
+          '<div class="ph"><span>' + railTimerLabel + '</span><span>' + (s.mode === 'exam' ? '考试' : s.mode === 'recite' ? '背题' : '练习') + '</span></div>' +
+          (s.mode !== 'recite' ? '<div class="timerbig' + (timerWarn ? ' warn' : '') + '" id="timerBig">' + timerTxt + '</div>' : '') +
           '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
           '<div class="ph" style="margin:12px 0 0"><span>第 ' + (s.idx + 1) + ' / ' + s.ids.length + ' 题</span><span>' + typeName(q.type) + '</span></div>' +
         '</div>' +
@@ -2695,7 +2751,9 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       '<div class="res-stats">' +
         '<div><b>' + r.correct + '</b><span>答对</span></div>' +
         '<div><b style="color:var(--red)">' + (r.total - r.correct) + '</b><span>答错</span></div>' +
-        '<div><b>' + fmtClock(r.ms) + '</b><span>用时</span></div>' +
+        (r.mode === 'exam'
+          ? '<div><b>' + fmtClock(r.ms) + '</b><span>总用时</span></div>'
+          : '<div><b>' + (r.avgMs ? fmtClock(r.avgMs) : '—') + '</b><span>均题用时</span></div>') +
       '</div>' +
       '<div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">' +
         (r.wrongIds && r.wrongIds.length ? '<button class="btn" style="flex:1" data-act="retry-wrong">重做错题 (' + r.wrongIds.length + ')</button>' : '<button class="btn" style="flex:1" data-act="tab" data-tab="wrong">看错题</button>') +
@@ -2755,6 +2813,8 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     var items = [];
     var wrongIds = [];
     var slowIds = [];
+    var sumQMs = 0;
+    var answeredCnt = 0;
     s.ids.forEach(function (qid) {
       var q = findQ(bank, qid);
       if (!q) return;
@@ -2762,6 +2822,10 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       var answered = hasAnswer(s, qid);
       var ok = answered && isCorrect(q, val);
       var qMs = (s.qTimes && s.qTimes[qid]) || 0;
+      if (answered) {
+        answeredCnt++;
+        sumQMs += qMs;
+      }
       if (ok) correct++;
       else if (answered) wrongIds.push(qid);
       if (qMs > 60000) slowIds.push(qid);
@@ -2781,11 +2845,14 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       });
     });
 
+    var avgMs = answeredCnt ? Math.round(sumQMs / answeredCnt) : 0;
+    var totalMs = s.mode === 'exam' ? (s.elapsedMs || (s.t0 ? Date.now() - s.t0 : 0)) : 0;
     var result = {
       bankId: bank.id,
       total: s.ids.length,
       correct: correct,
-      ms: s.elapsedMs || (Date.now() - s.t0),
+      ms: totalMs,
+      avgMs: avgMs,
       mode: s.mode,
       wrongIds: wrongIds,
       slowIds: slowIds,
@@ -2793,7 +2860,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     };
 
     try { sessionStorage.setItem('quiz.lastResult', JSON.stringify(result)); } catch (e) {}
-    DB.history.push({ bankId: bank.id, at: now, total: s.ids.length, correct: correct, ms: result.ms, mode: s.mode });
+    DB.history.push({ bankId: bank.id, at: now, total: s.ids.length, correct: correct, ms: totalMs, avgMs: avgMs, mode: s.mode });
     if (DB.history.length > 60) DB.history = DB.history.slice(-60);
     delete DB.sessions[bank.id];
     DB.deletedSessions[bank.id] = now;
@@ -4492,7 +4559,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     flushQTime(s);
     if (s.idx >= s.ids.length - 1) { finishSession(); return; }
     s.idx++;
-    s.qEnterAt = Date.now();
+    armQEnter(s);
     s.updatedAt = Date.now();
     save(true);
     render();
@@ -4503,9 +4570,14 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     clearAutoNext();
     var s = currentSession();
     if (!s) return;
+    if (s.idx <= 0) { toast('已经是第一题'); return; }
     flushQTime(s);
-    if (s.idx > 0) { s.idx--; s.qEnterAt = Date.now(); s.updatedAt = Date.now(); save(true); render(); window.scrollTo(0, 0); }
-    else toast('已经是第一题');
+    s.idx--;
+    armQEnter(s);
+    s.updatedAt = Date.now();
+    save(true);
+    render();
+    window.scrollTo(0, 0);
   };
 
   handlers['submit-exam'] = function () {
@@ -4528,7 +4600,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       var cur = currentSession();
       if (cur) {
         flushQTime(cur);
-        cur.elapsedMs = Date.now() - cur.t0;
+        if (cur.mode === 'exam' && cur.t0) cur.elapsedMs = Date.now() - cur.t0;
         cur.updatedAt = Date.now();
       }
       save(true);
@@ -4555,10 +4627,10 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     var s = currentSession();
     if (!s) return;
     var i = Number(el.dataset.i);
-    if (isNaN(i) || i < 0 || i >= s.ids.length) return;
+    if (isNaN(i) || i < 0 || i >= s.ids.length || i === s.idx) return;
     flushQTime(s);
     s.idx = i;
-    s.qEnterAt = Date.now();
+    armQEnter(s);
     s.updatedAt = Date.now();
     save(true);
     render();
@@ -4708,11 +4780,14 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       if (b.dataset.close) { close(); return; }
       if (b.dataset.submit) { close(); handlers['submit-exam'](); return; }
       if (b.dataset.i == null) return;
-      flushQTime(s);
-      s.idx = Number(b.dataset.i);
-      s.qEnterAt = Date.now();
-      s.updatedAt = Date.now();
-      save(true);
+      var nextIdx = Number(b.dataset.i);
+      if (!isNaN(nextIdx) && nextIdx >= 0 && nextIdx < s.ids.length && nextIdx !== s.idx) {
+        flushQTime(s);
+        s.idx = nextIdx;
+        armQEnter(s);
+        s.updatedAt = Date.now();
+        save(true);
+      }
       close();
       render();
       window.scrollTo(0, 0);

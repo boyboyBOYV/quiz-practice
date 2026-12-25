@@ -346,6 +346,9 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   background:linear-gradient(135deg,#007AFF,#0A84FF 55%,#5E5CE6);color:#fff;box-shadow:0 16px 36px -18px rgba(0,122,255,.9);
   transition:transform .2s var(--ease)}
 .cont:active{transform:scale(.98)}
+.cont{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.cont *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.cont.press{transform:scale(.965);filter:brightness(.94);transition:transform .2s var(--ease),filter .16s}
 .cont .t{flex:1;min-width:0}
 .cont .t b{display:block;font-size:16.5px;font-weight:650;letter-spacing:-.2px}
 .cont .t span{font-size:12.5px;opacity:.82}
@@ -1163,7 +1166,8 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     move: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.3 7.4a2.1 2.1 0 012.1-2.1h3.9l2 2.2h7.3a2.1 2.1 0 012.1 2.1v7.5a2.1 2.1 0 01-2.1 2.1H5.4a2.1 2.1 0 01-2.1-2.1z"/><path d="M12 10.8v5.4M9.6 13.8l2.4 2.4 2.4-2.4"/></svg>',
     star: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l2.6 5.3 5.9.9-4.3 4.2 1 5.9L12 16.7l-5.2 2.8 1-5.9L3.5 9.4l5.9-.9L12 3.2z"/></svg>',
     starFill: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2l2.6 5.3 5.9.9-4.3 4.2 1 5.9L12 16.7l-5.2 2.8 1-5.9L3.5 9.4l5.9-.9L12 3.2z"/></svg>',
-    note: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>'
+    note: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>',
+    refresh: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>'
   };
 
   /* ---------- Toast（支持 5 秒撤销按钮） ---------- */
@@ -1865,7 +1869,9 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       var showLimit = route.params.showAllCont ? activeList.length : 4;
       var shownCont = activeList.slice(0, showLimit);
       h += '<div class="section" style="margin-top:18px"><div class="section-head"><h2>继续练习 (' + activeList.length + ')</h2>' +
-        (activeList.length > 4 && !route.params.showAllCont ? '<button class="more" data-act="show-all-cont">展开全部</button>' : '') +
+        (activeList.length > 4 && !route.params.showAllCont
+          ? '<button class="more" data-act="show-all-cont">展开全部</button>'
+          : '<span style="font-size:12px;color:var(--t3);font-weight:500">' + (wide() ? '右键可管理' : '长按可管理') + '</span>') +
         '</div><div class="cont-list">' +
         shownCont.map(function (it) {
           var sb = it.bank, s = it.session;
@@ -2330,7 +2336,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   function viewWrongBank() {
     var bank = getBank(route.params.id);
     if (!bank) return '<div class="page"><div class="empty"><b>题库不存在</b></div></div>';
-    var from = route.params.from === 'bank' ? 'bank' : 'wrong';
+    var from = route.params.from === 'bank' ? 'bank' : (route.params.from === 'home' ? 'home' : 'wrong');
     var wtab = route.params.wtab === 'resolved' ? 'resolved' : 'active';
     var wsort = route.params.wsort === 'recent' ? 'recent' : 'freq';
     var activeCount = wrongCount(bank.id);
@@ -2341,7 +2347,9 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
 
     var backBtn = from === 'bank'
       ? '<button class="back" data-act="open-bank" data-id="' + bank.id + '">' + I.back + '<span>题库</span></button>'
-      : '<button class="back" data-act="tab" data-tab="wrong">' + I.back + '<span>错题</span></button>';
+      : from === 'home'
+        ? '<button class="back" data-act="tab" data-tab="home">' + I.back + '<span>练习</span></button>'
+        : '<button class="back" data-act="tab" data-tab="wrong">' + I.back + '<span>错题</span></button>';
 
     var h = '<div class="topbar">' + backBtn + '<div class="title truncate">' + esc(bank.name) + ' · 错题</div></div>';
     h += '<div class="page"><h1 class="large-title" style="font-size:26px;margin-top:14px">' + esc(bank.name) + '</h1>' +
@@ -3699,8 +3707,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     if (!bid || !qid) return;
     openNoteModal(bid, qid);
   };
-  handlers['reset-bank-session'] = function (el) {
-    var bid = el.dataset.id;
+  function clearBankSession(bid, msg) {
     var prev = cloneObj(DB.sessions[bid]);
     var prevDel = DB.deletedSessions[bid];
     if (!prev) return;
@@ -3709,7 +3716,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     if (DB.activeBankId === bid) DB.activeBankId = null;
     save(true);
     render();
-    toast('已重置中断进度', {
+    toast(msg || '已删除当前进度', {
       undo: function () {
         prev.updatedAt = Date.now();
         DB.sessions[bid] = prev;
@@ -3717,12 +3724,11 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
         else delete DB.deletedSessions[bid];
         save(true);
         render();
-        toast('已恢复中断进度');
+        toast('已恢复当前进度');
       }
     });
-  };
-  handlers['reset-bank-progress'] = function (el) {
-    var b = getBank(el.dataset.id);
+  }
+  function resetBankAllProgress(b) {
     if (!b) return;
     confirmBox('重置「' + b.name + '」做题进度？', '会清除该题库的中断会话和已做状态，错题档案、收藏和个人笔记会保留', '重置进度').then(function (ok) {
       if (!ok) return;
@@ -3753,6 +3759,12 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
         }
       });
     });
+  }
+  handlers['reset-bank-session'] = function (el) {
+    clearBankSession(el.dataset.id, '已重置中断进度');
+  };
+  handlers['reset-bank-progress'] = function (el) {
+    resetBankAllProgress(getBank(el.dataset.id));
   };
 
   handlers['open-bank'] = function (el) { go('bank', { id: el.dataset.id }); };
@@ -4814,21 +4826,103 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     }
   }
 
+  /* ---------- 长按继续练习卡片：快捷操作面板 ---------- */
+  function openSessionActions(bank) {
+    if (document.querySelector('.modal-mask') || document.querySelector('.sheet-mask')) return;
+    var s = getBankSession(bank.id);
+    if (!s) return;
+    var done = sessionAnsweredCount(s);
+    var total = s.ids.length;
+    var modeTxt = s.mode === 'exam' ? '考试' : s.mode === 'recite' ? '背题' : '练习';
+    var activeW = wrongCount(bank.id);
+    var resolvedW = resolvedWrongCount(bank.id);
+    var openedAt = Date.now();
+    var mask = document.createElement('div');
+    mask.className = 'sheet-mask';
+    var sheet = document.createElement('div');
+    sheet.className = 'sheet';
+
+    var rows =
+      '<button class="item" data-do="resume"><div class="ico">' + I.play + '</div>' +
+      '<div class="grow"><div style="font-weight:550">继续练习</div><div class="meta">从第 ' + (s.idx + 1) + ' 题继续</div></div></button>' +
+      '<button class="item" data-do="restart"><div class="ico orange">' + I.refresh + '</div>' +
+      '<div class="grow"><div style="font-weight:550">重新开始练习</div><div class="meta">重选范围、顺序或模式</div></div></button>';
+    if (route.name !== 'bank') {
+      rows += '<button class="item" data-do="bank"><div class="ico gray">' + I.stack + '</div>' +
+        '<div class="grow"><div style="font-weight:550">查看题库详情</div><div class="meta">浏览题目列表、搜索与管理</div></div></button>';
+    }
+    if (activeW || resolvedW) {
+      rows += '<button class="item" data-do="wrong"><div class="ico red">' + I.flag + '</div>' +
+        '<div class="grow"><div style="font-weight:550">本库错题本</div><div class="meta">待攻克 ' + activeW + ' 道' + (resolvedW ? ' · 已攻克 ' + resolvedW + ' 道' : '') + '</div></div></button>';
+    }
+    rows +=
+      '<button class="item" data-do="clear-session"><div class="ico red">' + I.close + '</div>' +
+      '<div class="grow"><div style="color:var(--red);font-weight:550">删除当前进度</div><div class="meta">移除「继续练习」断点，保留已做与错题</div></div></button>' +
+      '<button class="item" data-do="reset-all"><div class="ico red">' + I.trash + '</div>' +
+      '<div class="grow"><div style="color:var(--red);font-weight:550">重置本题库全部进度</div><div class="meta">清空断点与已做状态，保留错题/收藏/笔记</div></div></button>';
+
+    sheet.innerHTML =
+      '<div class="grab"></div>' +
+      '<h3 class="truncate">' + esc(bank.name) + '</h3>' +
+      '<div class="sh-sub">停在第 ' + (s.idx + 1) + ' / ' + total + ' 题 · 已答 ' + done + ' 题 · ' + modeTxt + '</div>' +
+      '<div class="list">' + rows + '</div>' +
+      '<div style="margin-top:12px"><button class="btn wide" data-do="cancel" style="font-weight:600">取消</button></div>';
+
+    mask.addEventListener('click', function () {
+      if (lpGuard) { lpGuard = false; return; }
+      if (Date.now() - openedAt > 260) close();
+    });
+    sheet.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var btn = e.target.closest('[data-do]');
+      if (!btn) return;
+      var what = btn.dataset.do;
+      if (what === 'cancel') { close(); return; }
+      if (what === 'resume') { close(); setTimeout(function () { resumeSession(bank.id); }, 180); return; }
+      if (what === 'restart') { close(); setTimeout(function () { openStartSheet(bank); }, 240); return; }
+      if (what === 'bank') { close(); setTimeout(function () { go('bank', { id: bank.id }); }, 180); return; }
+      if (what === 'wrong') {
+        close();
+        setTimeout(function () {
+          go('wrong-bank', { id: bank.id, from: route.name === 'home' ? 'home' : 'bank', wtab: 'active', wsort: 'freq' });
+        }, 180);
+        return;
+      }
+      if (what === 'clear-session') {
+        close();
+        setTimeout(function () { clearBankSession(bank.id, '已删除当前进度'); }, 180);
+        return;
+      }
+      if (what === 'reset-all') {
+        close();
+        setTimeout(function () { resetBankAllProgress(bank); }, 220);
+      }
+    });
+    document.body.appendChild(mask);
+    document.body.appendChild(sheet);
+    requestAnimationFrame(function () { mask.classList.add('in'); sheet.classList.add('in'); });
+
+    function close() {
+      mask.classList.remove('in');
+      sheet.classList.remove('in');
+      setTimeout(function () { mask.remove(); sheet.remove(); }, 320);
+    }
+  }
+
   /* 长按 480ms（触屏 / 按住鼠标均可），桌面端右键等效 */
   var lpTimer = null, lpStart = null, lpFired = false, lpGuard = false;
 
   function lpStop() {
     if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; }
-    var on = document.querySelector('.item.press');
-    if (on) on.classList.remove('press');
+    document.querySelectorAll('.item.press, .cont.press').forEach(function (n) { n.classList.remove('press'); });
   }
 
   /* 新的一次按下手势开始，解除“吞一次抬手 click”的屏蔽 */
-  document.addEventListener('pointerdown', function () { lpGuard = false; }, true);
+  document.addEventListener('pointerdown', function () { lpGuard = false; lpFired = false; }, true);
 
   document.addEventListener('pointerdown', function (e) {
     if (e.button != null && e.button !== 0) return;
-    var el = e.target.closest('[data-act="open-bank"], [data-act="open-folder"]');
+    var el = e.target.closest('[data-act="open-bank"], [data-act="open-folder"], [data-act="resume-bank"]');
     if (!el) return;
     lpFired = false;
     lpStart = { x: e.clientX, y: e.clientY };
@@ -4837,7 +4931,17 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     lpTimer = setTimeout(function () {
       lpTimer = null;
       el.classList.remove('press');
-      var isFolder = el.dataset.act === 'open-folder';
+      var act = el.dataset.act;
+      if (act === 'resume-bank') {
+        var sb = getBank(el.dataset.id);
+        if (!sb || !getBankSession(sb.id)) return;
+        lpFired = true;
+        lpGuard = true;
+        haptic(14);
+        openSessionActions(sb);
+        return;
+      }
+      var isFolder = act === 'open-folder';
       var target = isFolder ? getFolder(el.dataset.id) : getBank(el.dataset.id);
       if (!target) return;
       lpFired = true;
@@ -4856,11 +4960,15 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   document.addEventListener('pointercancel', lpStop, true);
 
   document.addEventListener('contextmenu', function (e) {
-    var el = e.target.closest('[data-act="open-bank"], [data-act="open-folder"]');
+    var el = e.target.closest('[data-act="open-bank"], [data-act="open-folder"], [data-act="resume-bank"]');
     if (!el) return;
     e.preventDefault();
     lpStop();
-    if (el.dataset.act === 'open-folder') {
+    var act = el.dataset.act;
+    if (act === 'resume-bank') {
+      var sb = getBank(el.dataset.id);
+      if (sb && getBankSession(sb.id)) openSessionActions(sb);
+    } else if (act === 'open-folder') {
       var f = getFolder(el.dataset.id);
       if (f) openFolderActions(f);
     } else {
@@ -4895,7 +5003,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
 
   /* iOS 长按防护：选项与题库/文件夹行屏蔽系统选字菜单，保留题干可选字高亮 */
   document.addEventListener('selectstart', function (e) {
-    if (e.target && e.target.closest && e.target.closest('.opt, [data-act="open-bank"], [data-act="open-folder"]')) {
+    if (e.target && e.target.closest && e.target.closest('.opt, .cont, [data-act="open-bank"], [data-act="open-folder"], [data-act="resume-bank"]')) {
       e.preventDefault();
     }
   });
@@ -4941,7 +5049,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
     if (Date.now() - opFiredAt < 800) { opFiredAt = 0; e.preventDefault(); e.stopPropagation(); return; }
     var el = e.target.closest('[data-act]');
     if (!el) return;
-    if (lpFired && (el.dataset.act === 'open-bank' || el.dataset.act === 'open-folder')) { lpFired = false; e.preventDefault(); e.stopPropagation(); return; }
+    if (lpFired && (el.dataset.act === 'open-bank' || el.dataset.act === 'open-folder' || el.dataset.act === 'resume-bank')) { lpFired = false; e.preventDefault(); e.stopPropagation(); return; }
     lpFired = false;
     var act = el.dataset.act;
     if (!handlers[act]) return;

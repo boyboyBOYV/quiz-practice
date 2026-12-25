@@ -1,5 +1,5 @@
 /* 答题 · 离线缓存 Service Worker */
-const CACHE = 'quiz-practice-v3.0.0';
+const CACHE = 'quiz-practice-v3.0.1';
 const ASSETS = [
   './',
   './index.html',

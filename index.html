@@ -643,18 +643,6 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   function cloneObj(o) {
     try { return JSON.parse(JSON.stringify(o)); } catch (e) { return null; }
   }
-  function genSpaceCode() {
-    var chars = 'abcdefghijkmnpqrstuvwxyz23456789';
-    var out = '';
-    try {
-      var buf = new Uint8Array(16);
-      crypto.getRandomValues(buf);
-      for (var i = 0; i < buf.length; i++) out += chars[buf[i] % chars.length];
-    } catch (e) {
-      for (var j = 0; j < 16; j++) out += chars[Math.floor(Math.random() * chars.length)];
-    }
-    return out;
-  }
   /* 轻量 IndexedDB 存储层：突破 localStorage 5MB 上限，兼容旧数据无损迁移 */
   var QuizIDB = (function () {
     var dbPromise = null;
@@ -799,7 +787,7 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   function spaceCode() { return String(DB.settings.space || '').trim(); }
   function spaceId() { return 'qz_' + spaceCode(); }
   function cloudHeaders() {
-    return { 'apikey': CLOUD.key, 'Authorization': 'Bearer ' + CLOUD.key };
+    return { 'apikey': CLOUD.key, 'Authorization': 'Bearer ' + CLOUD.key, 'x-space-code': spaceCode() };
   }
   function syncLabel() {
     if (!syncOn()) return '同步已关';
@@ -2496,10 +2484,9 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
         '<div class="val" id="syncLabel" style="font-size:13px">' + syncLabel() +
         (s.lastSync ? ' · ' + timeAgo(s.lastSync) : '') + '</div></button>' +
       '</div>' +
-      '<div class="hint">默认关闭云同步以保护隐私。开启时会自动生成 16 位随机空间码，手机和电脑填<b>同一个空间码</b>即可互通。请勿将空间码泄露给他人。</div>' +
+      '<div class="hint">默认关闭云同步以保护隐私。填好你的专属空间码后开启同步，手机和电脑填<b>同一个空间码</b>即可互通。请勿将空间码泄露给他人。</div>' +
       '<div style="display:flex;gap:8px;margin:10px 4px 0">' +
         '<button class="btn small" data-act="copy-space">复制空间码</button>' +
-        '<button class="btn small" data-act="regen-space">重新生成</button>' +
       '</div></div>';
 
     h += '<div class="section"><div class="section-head"><h2>数据</h2></div><div class="list">' +
@@ -4414,8 +4401,9 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   handlers['toggle-sync'] = function () {
     DB.settings.sync = !DB.settings.sync;
     if (DB.settings.sync && !spaceCode()) {
-      DB.settings.space = genSpaceCode();
-      toast('已开启同步并生成随机空间码');
+      DB.settings.sync = false;
+      toast('请先点「空间码」填写你的专属空间码');
+      return;
     }
     save(true);
     render();
@@ -4425,16 +4413,6 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       syncState = 'off';
       toast('已关闭同步，数据留在本机');
     }
-  };
-  handlers['regen-space'] = function () {
-    confirmBox('重新生成空间码？', '切换后需要把新空间码复制到其他设备，原云端空间数据不会被删除', '生成并切换').then(function (ok) {
-      if (!ok) return;
-      DB.settings.space = genSpaceCode();
-      save(true);
-      render();
-      if (syncOn()) doSync({});
-      toast('已生成新空间码');
-    });
   };
 
   handlers['set-space'] = function () {

@@ -1122,9 +1122,17 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   }
 
   /* ---------- 路由 ---------- */
+  var APP_VER = 'v3.0.5';
+  var pendingUpdateReload = false;
   var route = { name: 'home', params: {} };
   var autoScrollExplain = false;
   function go(name, params) {
+    if (pendingUpdateReload && name !== 'practice') {
+      pendingUpdateReload = false;
+      save(true);
+      location.reload();
+      return;
+    }
     route = { name: name, params: params || {} };
     render();
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
@@ -2496,11 +2504,13 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
       '</div></div>';
 
     h += '<div class="section"><div class="section-head"><h2>关于</h2></div><div class="list">' +
+      '<button class="item" data-act="check-update"><div class="ico blue">' + I.refresh + '</div>' +
+      '<div class="grow"><div>检查更新</div><div class="meta">当前 ' + APP_VER + ' · 拉取最新页面并刷新</div></div><div class="chev">' + I.chev + '</div></button>' +
       '<button class="item" data-act="install-help"><div class="ico">' + I.down + '</div>' +
       '<div class="grow"><div>安装到桌面</div><div class="meta">iPhone / Windows 都能当 App 用</div></div><div class="chev">' + I.chev + '</div></button>' +
       '</div></div>';
 
-    h += '<div class="footer-note">答题 v3.0.4 · 离线 PWA 应用<br>本机存储 + 云端同步（仅你自己的空间码可见）</div>';
+    h += '<div class="footer-note">答题 ' + APP_VER + ' · 离线 PWA 应用<br>本机存储 + 云端同步（仅你自己的空间码可见）</div>';
     h += '</div>';
     return h;
   }
@@ -4390,6 +4400,52 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   handlers['copy-all'] = function () {
     copyText(JSON.stringify(buildFullBackupObj()));
   };
+  handlers['check-update'] = function () {
+    if (navigator.onLine === false) {
+      toast('当前处于离线状态，请联网后重试');
+      return;
+    }
+    toast('正在检查更新…');
+    var swStep = Promise.resolve(false);
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      swStep = navigator.serviceWorker.getRegistration().then(function (reg) {
+        if (!reg) return false;
+        return reg.update().then(function () {
+          return new Promise(function (resolve) {
+            setTimeout(function () {
+              resolve(!!(reg.installing || reg.waiting));
+            }, 600);
+          });
+        }).catch(function () { return false; });
+      }).catch(function () { return false; });
+    }
+    swStep.then(function (hasNewSw) {
+      return fetch('./index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      }).then(function (html) {
+        var m = html.match(/var\s+APP_VER\s*=\s*'(v[^']+)'/);
+        var remoteVer = m ? m[1] : '';
+        if (remoteVer && remoteVer !== APP_VER) {
+          toast('发现新版本 ' + remoteVer + '，正在更新…');
+          var clearP = ('caches' in window)
+            ? caches.keys().then(function (keys) { return Promise.all(keys.map(function (k) { return caches.delete(k); })); }).catch(function () {})
+            : Promise.resolve();
+          return clearP.then(function () {
+            save(true);
+            setTimeout(function () { location.reload(); }, 400);
+          });
+        }
+        if (hasNewSw) {
+          toast('发现新版本，正在应用更新…');
+          return;
+        }
+        toast('当前已是最新版本（' + APP_VER + '）');
+      });
+    }).catch(function () {
+      toast('检查更新失败，请稍后重试');
+    });
+  };
   handlers['install-help'] = function () {
     infoModal({
       title: '安装到桌面',
@@ -5189,14 +5245,42 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   applySize();
   render();
   hydrateFromIDB();
+  var swRegRef = null;
+  var lastUpdateCheckAt = 0;
+  function checkSwUpdateThrottled() {
+    if (!swRegRef || navigator.onLine === false) return;
+    var now = Date.now();
+    if (now - lastUpdateCheckAt < 60000) return;
+    lastUpdateCheckAt = now;
+    swRegRef.update().catch(function () {});
+  }
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    var hadController = !!navigator.serviceWorker.controller;
+    var reloadingForUpdate = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController || reloadingForUpdate) return;
+      if (route.name === 'practice') {
+        pendingUpdateReload = true;
+        toast('新版本已就绪，退出练习后自动更新');
+        return;
+      }
+      reloadingForUpdate = true;
+      save(true);
+      toast('已更新到最新版本，正在刷新…');
+      setTimeout(function () { location.reload(); }, 450);
+    });
     navigator.serviceWorker.register('./sw.js').then(function (reg) {
+      swRegRef = reg;
+      lastUpdateCheckAt = Date.now();
       reg.addEventListener('updatefound', function () {
         var nw = reg.installing;
         if (!nw) return;
         nw.addEventListener('statechange', function () {
           if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-            toast('发现新版本，刷新即可更新');
+            if (route.name === 'practice') {
+              pendingUpdateReload = true;
+              toast('新版本已就绪，退出练习后自动更新');
+            }
           }
         });
       });
@@ -5214,10 +5298,16 @@ html[data-theme="dark"] .seg button[aria-selected="true"]{background:#636366}
   }
   setTimeout(function () { autoSync(500); }, 300);
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) autoSync(300);
+    if (!document.hidden) {
+      autoSync(300);
+      checkSwUpdateThrottled();
+    }
   });
   window.addEventListener('focus', function () { autoSync(800); });
-  window.addEventListener('online', function () { autoSync(200); });
+  window.addEventListener('online', function () {
+    autoSync(200);
+    checkSwUpdateThrottled();
+  });
 
   // 首次进入给一份示例题
   if (!DB.banks.length && !localStorage.getItem(LS)) {

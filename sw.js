@@ -1,5 +1,6 @@
 /* 答题 · 离线缓存 Service Worker */
-const CACHE = 'quiz-practice-v3.0.4';
+const CACHE = 'quiz-practice-v3.0.5';
+const HTML_KEY = './index.html';
 const ASSETS = [
   './',
   './index.html',
@@ -12,9 +13,24 @@ const ASSETS = [
   './icon-maskable-512.png'
 ];
 
+function isHtmlRequest(req, url) {
+  if (req.mode === 'navigate') return true;
+  if (url.pathname.endsWith('/index.html') || url.pathname.endsWith('/')) return true;
+  return false;
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE).then((cache) =>
+      Promise.all(
+        ASSETS.map((u) =>
+          fetch(new Request(u, { cache: 'reload' })).then((res) => {
+            if (!res || !res.ok) throw new Error('Failed to fetch ' + u);
+            return cache.put(u, res);
+          })
+        )
+      )
+    ).then(() => self.skipWaiting())
   );
 });
 
@@ -32,25 +48,47 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  if (req.mode === 'navigate') {
-    const net = fetch(req).then((res) => {
+  if (isHtmlRequest(req, url)) {
+    // 联网优先（3.5s 超时回退本地缓存），避免 iOS PWA 长期卡在旧版本
+    const netPromise = fetch(new Request(req.url, { cache: 'no-cache' })).then((res) => {
       if (res && res.ok && res.type === 'basic') {
         const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put('./index.html', copy));
+        caches.open(CACHE).then((c) => c.put(HTML_KEY, copy));
       }
       return res;
     }).catch(() => null);
 
     event.respondWith(
-      caches.match('./index.html').then((hit) => {
-        if (hit) {
-          event.waitUntil(net);
-          return hit;
-        }
-        return net.then((r) => r || new Response('离线状态下无法加载页面，请联网后重试。', {
-          status: 503,
-          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-        }));
+      new Promise((resolve) => {
+        let settled = false;
+        const finish = (res) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve(res);
+        };
+
+        const timer = setTimeout(() => {
+          caches.match(HTML_KEY).then((hit) => {
+            if (hit) {
+              event.waitUntil(netPromise);
+              finish(hit);
+            }
+          });
+        }, 3500);
+
+        netPromise.then((res) => {
+          if (res) {
+            finish(res);
+            return;
+          }
+          caches.match(HTML_KEY).then((hit) => {
+            finish(hit || new Response('离线状态下无法加载页面，请联网后重试。', {
+              status: 503,
+              headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+            }));
+          });
+        });
       })
     );
     return;

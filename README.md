@@ -5,7 +5,7 @@
 
 一个**单文件**的开源刷题应用：把自己的 PDF / Word 试题导进来，就能像 App 一样在 **iPhone 和 Windows** 上练习，两端数据通过云端互通。
 
-纯前端、零后端依赖：所有代码都在 `index.html` 里，题库存在本地（localStorage），可选启用云同步（Supabase）。
+纯前端、零后端依赖：所有代码都在 `index.html` 里，题库与进度优先存储在本地 IndexedDB（兼容 `localStorage` 回退），可选启用云同步（Supabase `quiz_docs` 分行存储）。
 
 ![桌面端](screenshots/desktop.png)
 
@@ -79,12 +79,17 @@ A. 选项　B. 选项　C. 选项　D. 选项
 
 ## 云同步（可选）
 
-v2.0 起**默认关闭云同步**以保护隐私；开启时自动生成 16 位高熵随机空间码，手机和电脑填入同一个空间码即可互通。
+v3.1.0 起**默认关闭云同步**以保护隐私，并采用 `public.quiz_docs` **分行增量同步**（`doc_id = 'state'` 保存文件夹/错题/进度/收藏/笔记/打卡/墓碑，`doc_id = 'bank:<id>'` 按题库独立存储与墓碑删除）：
 
-> 安全提示：如需完全私有部署，建议自建 Supabase 项目并使用 Auth 或 Edge Function 按空间鉴权（不要对匿名用户直接放开全表无条件读写）：
-> 1. 新建表 `qn_notes`（推荐使用复合主键 `(space, id)`）。
-> 2. 启用 RLS 并通过 RPC / Auth JWT 校验空间权限。
-> 3. 在 `index.html` 的 `CLOUD` 对象中配置你的 `url` 和 `key`。
+- 仅允许符合 `/^[A-Za-z0-9_-]{6,64}$/` 的空间码；手机和电脑填入同一个空间码即可互通。
+- 仅推送有变动的文档（`dirtyState` / `dirtyBanks`），主题/字号/震动等本地偏好不触发云端推送。
+- 删除题库、重置进度、清空数据、取消收藏、删除笔记均带墓碑时间戳（90 天清理），避免旧设备回写复活。
+- 启动时先完成 IndexedDB 水合后再进行示例初始化与自动同步，并在页面 `pagehide`/`beforeunload` 时刷新当前题时与本地状态。
+
+> 安全提示：如需完全私有部署，建议自建 Supabase 项目：
+> 1. 新建表 `public.quiz_docs (space text, doc_id text, payload jsonb, updated_at bigint)`，复合主键 `(space, doc_id)`，索引 `(space, updated_at)`。
+> 2. 启用 RLS 并校验请求头 `x-space-code`（生产环境可进一步接入 Auth JWT）。
+> 3. 在 `index.html` 的 `CLOUD` 对象中配置你的 `url` 和 `key`（请勿硬编码或提交私人空间码）。
 
 ## 自己部署
 
@@ -99,10 +104,20 @@ GitHub Pages：仓库 Settings → Pages → Source 选 `Deploy from a branch` �
 ## 目录
 
 ```
-index.html              # 全部代码（HTML + CSS + 原生 JS）
-manifest.webmanifest    # PWA 配置
+index.html                   # 全部代码（HTML + CSS + 原生 JS，v3.1.0）
+sw.js                        # 离线缓存 Service Worker（联网优先 HTML）
+manifest.webmanifest         # PWA 配置
+tests/test_quiz_practice.mjs # 解析器 / XSS / 墓碑合并 / 分行同步 / SW 单元测试
+.github/workflows/ci.yml     # GitHub Actions 语法检查与测试工作流
 icon-192.png / icon-512.png / apple-touch-icon.png / favicon.ico
 screenshots/
+```
+
+## 验证与测试
+
+```bash
+node --check sw.js
+node tests/test_quiz_practice.mjs
 ```
 
 ## 说明

@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Check sw.js syntax
+        run: node --check sw.js
+      - name: Check index.html inline script syntax
+        run: |
+          node -e "
+            const fs = require('fs');
+            const html = fs.readFileSync('index.html', 'utf8');
+            const m = html.match(/<script>([\s\S]*?)<\/script>/g);
+            if (!m || m.length !== 1) throw new Error('Expected exactly 1 inline script');
+            fs.writeFileSync('/tmp/quiz_inline.js', m[0].replace(/^<script>|<\/script>$/g, ''));
+          "
+          node --check /tmp/quiz_inline.js
+      - name: Run unit & invariant tests
+        run: node tests/test_quiz_practice.mjs

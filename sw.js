@@ -1,5 +1,5 @@
 /* 答题 · 离线缓存 Service Worker */
-const CACHE = 'quiz-practice-v3.0.5';
+const CACHE = 'quiz-practice-v3.1.0';
 const HTML_KEY = './index.html';
 const ASSETS = [
   './',
@@ -48,15 +48,24 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  // 手动检查更新等带 ?t= 参数的请求直接走网络，绕过缓存
+  if (url.searchParams.has('t')) {
+    event.respondWith(fetch(req, { cache: 'no-store' }));
+    return;
+  }
+
   if (isHtmlRequest(req, url)) {
     // 联网优先（3.5s 超时回退本地缓存），避免 iOS PWA 长期卡在旧版本
     const netPromise = fetch(new Request(req.url, { cache: 'no-cache' })).then((res) => {
       if (res && res.ok && res.type === 'basic') {
         const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(HTML_KEY, copy));
+        return caches.open(CACHE).then((c) => c.put(HTML_KEY, copy)).then(() => res);
       }
       return res;
     }).catch(() => null);
+
+    // 同步挂到 event.waitUntil，确保超时回退后 SW 仍等待网络响应完成并写入缓存
+    event.waitUntil(netPromise);
 
     event.respondWith(
       new Promise((resolve) => {
@@ -70,10 +79,7 @@ self.addEventListener('fetch', (event) => {
 
         const timer = setTimeout(() => {
           caches.match(HTML_KEY).then((hit) => {
-            if (hit) {
-              event.waitUntil(netPromise);
-              finish(hit);
-            }
+            if (hit) finish(hit);
           });
         }, 3500);
 
